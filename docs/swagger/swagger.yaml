@@ -824,6 +824,101 @@ definitions:
       urutan:
         type: integer
     type: object
+  backend_internal_modules_sinkron_dto.BankSoalRingkas:
+    properties:
+      nama_bank_soal:
+        example: PAS Bahasa Indonesia X
+        type: string
+      nama_guru:
+        example: Budi Santoso, S.Pd.
+        type: string
+      status:
+        example: draft
+        type: string
+    type: object
+  backend_internal_modules_sinkron_dto.BankSoalSianidaItem:
+    properties:
+      id:
+        description: ID bank soal di sianida (dipakai sebagai :id di POST /sinkron/bank-soal/{id})
+        example: 9a3c1e2f-4b5d-4e6f-8a9b-0c1d2e3f4a5b
+        type: string
+      jumlah_jadwal:
+        description: Jumlah jadwal di aplikasi ujian yang memakai bank ini
+        example: 1
+        type: integer
+      jumlah_soal:
+        description: Jumlah soal di sianida
+        example: 40
+        type: integer
+      jumlah_soal_ujian:
+        description: Jumlah soal bank ini di aplikasi ujian saat ini (0 jika belum
+          ada)
+        example: 38
+        type: integer
+      nama_bank_soal:
+        example: PAS Bahasa Indonesia Kelas X Semester Ganjil_2026/2027
+        type: string
+      nama_guru:
+        example: ANA MATHOFANI
+        type: string
+      nama_jurusan:
+        description: Kosong jika bank berlaku untuk semua jurusan
+        example: ""
+        type: string
+      nama_mapel:
+        example: Bahasa Indonesia
+        type: string
+      status:
+        description: 'Status di sianida: draft / final'
+        enum:
+        - draft
+        - final
+        example: final
+        type: string
+      sudah_ada:
+        description: true jika bank ini sudah pernah disinkron ke aplikasi ujian (ID
+          sama)
+        example: true
+        type: boolean
+      sudah_dipakai_ujian:
+        description: true jika jadwal yang memakai bank ini sudah ada siswa yang mulai
+          ujian (sinkron ulang akan ditolak)
+        example: false
+        type: boolean
+      tingkat:
+        example: X
+        type: string
+    type: object
+  backend_internal_modules_sinkron_dto.DaftarBankSoalSianidaResponse:
+    properties:
+      bank_soal:
+        items:
+          $ref: '#/definitions/backend_internal_modules_sinkron_dto.BankSoalSianidaItem'
+        type: array
+      semester:
+        $ref: '#/definitions/backend_internal_modules_sinkron_dto.SianidaSemester'
+    type: object
+  backend_internal_modules_sinkron_dto.GambarGagal:
+    properties:
+      file:
+        example: 2026/11/soal_1732345678_Ab12Cd.png
+        type: string
+      nama_bank_soal:
+        example: PAS Bahasa Indonesia X
+        type: string
+      no_soal:
+        example: 3
+        type: integer
+    type: object
+  backend_internal_modules_sinkron_dto.JadwalTerdampak:
+    properties:
+      id:
+        example: 5f2c7a1e-8b3d-4c6a-9e21-0d4b7f9a1c33
+        type: string
+      nama_ujian:
+        example: PAS Bahasa Indonesia X
+        type: string
+    type: object
   backend_internal_modules_sinkron_dto.JumlahData:
     properties:
       jadwal_kelas:
@@ -845,6 +940,39 @@ definitions:
         example: 857
         type: integer
     type: object
+  backend_internal_modules_sinkron_dto.JumlahHapusBankSoal:
+    properties:
+      bank_soal:
+        example: 42
+        type: integer
+      jadwal:
+        example: 55
+        type: integer
+      jadwal_kelas:
+        example: 0
+        type: integer
+      jawaban:
+        example: 0
+        type: integer
+      nilai:
+        example: 0
+        type: integer
+      section:
+        example: 36
+        type: integer
+      soal:
+        example: 2011
+        type: integer
+    type: object
+  backend_internal_modules_sinkron_dto.JumlahSoalSebelumSesudah:
+    properties:
+      sebelum:
+        example: 38
+        type: integer
+      sesudah:
+        example: 40
+        type: integer
+    type: object
   backend_internal_modules_sinkron_dto.JumlahTambah:
     properties:
       jurusan:
@@ -856,6 +984,62 @@ definitions:
       peserta:
         example: 1276
         type: integer
+    type: object
+  backend_internal_modules_sinkron_dto.JumlahTambahBankSoal:
+    properties:
+      bank_soal:
+        example: 40
+        type: integer
+      gambar:
+        description: 'Jumlah file gambar yang diunduh ke MinIO (pratinjau: yang akan
+          diunduh)'
+        example: 120
+        type: integer
+      mapel_baru:
+        description: Mapel yang belum ada di aplikasi ujian dan dibuat otomatis
+        example: 1
+        type: integer
+      soal:
+        example: 1650
+        type: integer
+    type: object
+  backend_internal_modules_sinkron_dto.NamaBankDiubah:
+    properties:
+      nama_asli:
+        example: PAS Bahasa Indonesia X
+        type: string
+      nama_baru:
+        example: PAS Bahasa Indonesia X - Budi Santoso, S.Pd.
+        type: string
+    type: object
+  backend_internal_modules_sinkron_dto.PeringatanBankSoal:
+    properties:
+      bank_kosong:
+        description: Bank soal tanpa soal valid (tetap dimasukkan)
+        items:
+          $ref: '#/definitions/backend_internal_modules_sinkron_dto.BankSoalRingkas'
+        type: array
+      gambar_gagal:
+        description: Gambar yang gagal diunduh (hanya terisi saat sinkron sungguhan)
+        items:
+          $ref: '#/definitions/backend_internal_modules_sinkron_dto.GambarGagal'
+        type: array
+      mapel_baru:
+        description: Nama mapel dari sianida yang belum ada di aplikasi ujian, dibuat
+          otomatis
+        items:
+          type: string
+        type: array
+      nama_bank_diubah:
+        description: Nama bank soal yang diubah karena dobel
+        items:
+          $ref: '#/definitions/backend_internal_modules_sinkron_dto.NamaBankDiubah'
+        type: array
+      soal_dilewati:
+        description: Soal yang tidak dimasukkan karena tidak valid
+        items:
+          $ref: '#/definitions/backend_internal_modules_sinkron_dto.SoalDilewati'
+        type: array
     type: object
   backend_internal_modules_sinkron_dto.SianidaSemester:
     properties:
@@ -871,6 +1055,41 @@ definitions:
       tgl_selesai:
         example: "2026-12-31"
         type: string
+    type: object
+  backend_internal_modules_sinkron_dto.SinkronBankSoalRequest:
+    properties:
+      dry_run:
+        description: true = pratinjau saja (tidak ada data yang diubah, gambar belum
+          diunduh). false = jalankan sungguhan.
+        example: true
+        type: boolean
+      konfirmasi:
+        description: Wajib persis "HAPUS SEMUA BANK SOAL" jika dry_run false. Diabaikan
+          saat dry_run true.
+        example: HAPUS SEMUA BANK SOAL
+        type: string
+    type: object
+  backend_internal_modules_sinkron_dto.SinkronBankSoalResponse:
+    properties:
+      dihapus:
+        allOf:
+        - $ref: '#/definitions/backend_internal_modules_sinkron_dto.JumlahHapusBankSoal'
+        description: 'Jumlah data yang dihapus permanen (pratinjau: yang akan dihapus)'
+      ditambahkan:
+        allOf:
+        - $ref: '#/definitions/backend_internal_modules_sinkron_dto.JumlahTambahBankSoal'
+        description: 'Jumlah data yang dimasukkan dari sianida (pratinjau: yang akan
+          dimasukkan)'
+      dry_run:
+        description: true jika ini hasil pratinjau (tidak ada data yang diubah)
+        example: true
+        type: boolean
+      peringatan:
+        $ref: '#/definitions/backend_internal_modules_sinkron_dto.PeringatanBankSoal'
+      semester:
+        allOf:
+        - $ref: '#/definitions/backend_internal_modules_sinkron_dto.SianidaSemester'
+        description: Semester aktif di sianida yang datanya dipakai
     type: object
   backend_internal_modules_sinkron_dto.SinkronRequest:
     properties:
@@ -917,6 +1136,58 @@ definitions:
         - $ref: '#/definitions/backend_internal_modules_sinkron_dto.SianidaSemester'
         description: Semester aktif di sianida yang datanya dipakai
     type: object
+  backend_internal_modules_sinkron_dto.SinkronSatuBankSoalRequest:
+    properties:
+      dry_run:
+        description: true = pratinjau saja (tidak ada data yang diubah, gambar belum
+          diunduh). false = jalankan sungguhan.
+        example: true
+        type: boolean
+      konfirmasi:
+        description: Wajib persis "SINKRON BANK SOAL" jika dry_run false. Diabaikan
+          saat dry_run true.
+        example: SINKRON BANK SOAL
+        type: string
+    type: object
+  backend_internal_modules_sinkron_dto.SinkronSatuBankSoalResponse:
+    properties:
+      aksi:
+        description: '"tambah" jika bank belum ada di ujian, "perbarui" jika sudah
+          ada (soalnya diganti)'
+        enum:
+        - tambah
+        - perbarui
+        example: perbarui
+        type: string
+      bank_soal:
+        $ref: '#/definitions/backend_internal_modules_sinkron_dto.BankSoalRingkas'
+      dry_run:
+        example: true
+        type: boolean
+      gambar:
+        description: 'Jumlah gambar yang diunduh ke MinIO (pratinjau: yang akan diunduh)'
+        example: 12
+        type: integer
+      jadwal_terdampak:
+        description: Jadwal yang memakai bank ini; tetap ada setelah sinkron
+        items:
+          $ref: '#/definitions/backend_internal_modules_sinkron_dto.JadwalTerdampak'
+        type: array
+      nama_di_ujian:
+        description: Nama bank di aplikasi ujian (bisa diberi akhiran jika namanya
+          dobel dengan bank lain)
+        example: PAS Bahasa Indonesia Kelas X Semester Ganjil_2026/2027
+        type: string
+      peringatan:
+        $ref: '#/definitions/backend_internal_modules_sinkron_dto.PeringatanBankSoal'
+      section_dihapus:
+        description: Jumlah section jadwal terdampak yang dihapus karena jumlah soal
+          berubah (harus diatur ulang)
+        example: 0
+        type: integer
+      soal:
+        $ref: '#/definitions/backend_internal_modules_sinkron_dto.JumlahSoalSebelumSesudah'
+    type: object
   backend_internal_modules_sinkron_dto.SiswaBelumPunyaAkun:
     properties:
       nama:
@@ -944,6 +1215,18 @@ definitions:
       nisn:
         example: "0104361114"
         type: string
+    type: object
+  backend_internal_modules_sinkron_dto.SoalDilewati:
+    properties:
+      alasan:
+        example: kunci soal pg harus 1 huruf A-E
+        type: string
+      nama_bank_soal:
+        example: PAS Bahasa Indonesia X
+        type: string
+      no_soal:
+        example: 12
+        type: integer
     type: object
   backend_internal_modules_soal_dto.ImportSoalErrorDetail:
     properties:
@@ -3591,6 +3874,177 @@ paths:
       summary: Definisikan/ubah pembagian section untuk satu jadwal
       tags:
       - Section
+  /sinkron/bank-soal:
+    post:
+      consumes:
+      - application/json
+      description: 'Hanya admin. Menarik SEMUA bank soal semester aktif dari sianida
+        (status draft maupun final) beserta soalnya (GET /api/ujian/bank-soal), lalu
+        MENGGANTI seluruh bank soal & soal. JADWAL ikut DIHAPUS PERMANEN beserta section,
+        jadwal_kelas, nilai, dan jawaban, sehingga jadwal harus dibuat ulang setelahnya.
+        Mapel tidak dihapus: mapel sianida dicocokkan lewat nama, yang belum ada dibuat
+        otomatis. Gambar soal diunduh dari sianida ke MinIO (bisa memakan waktu beberapa
+        menit); gambar yang gagal dilaporkan di peringatan.gambar_gagal. Soal tidak
+        valid (mis. kunci kosong di bank draft) dilewati dan dilaporkan di peringatan.soal_dilewati.
+        Jalankan dulu dengan dry_run=true; untuk sungguhan kirim dry_run=false dan
+        konfirmasi "HAPUS SEMUA BANK SOAL". Ditolak jika ada ujian yang aktif dalam
+        2 jam terakhir.'
+      parameters:
+      - description: dry_run & konfirmasi
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend_internal_modules_sinkron_dto.SinkronBankSoalRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Ringkasan pratinjau / hasil sinkronisasi
+          schema:
+            allOf:
+            - $ref: '#/definitions/backend_internal_helpers.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/backend_internal_modules_sinkron_dto.SinkronBankSoalResponse'
+              type: object
+        "400":
+          description: Format request salah, konfirmasi tidak sesuai, atau belum dikonfigurasi
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+        "401":
+          description: Token tidak ada/tidak valid
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+        "403":
+          description: Akses hanya untuk admin
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+        "409":
+          description: Masih ada ujian yang sedang berlangsung
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+        "500":
+          description: Gagal menyimpan data (transaksi dibatalkan, data lama utuh)
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+        "502":
+          description: Sianida tidak bisa dihubungi, membalas error, atau tidak ada
+            bank soal
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+      security:
+      - BearerAuth: []
+      summary: Sinkronisasi bank soal dari sianida (reset total)
+      tags:
+      - Sinkron
+  /sinkron/bank-soal/{id}:
+    post:
+      consumes:
+      - application/json
+      description: 'Hanya admin. Menarik satu bank soal (draft maupun final) dari
+        sianida beserta soalnya. Bank yang belum ada di aplikasi ujian DITAMBAHKAN;
+        bank yang sudah ada (ID sama, hasil sinkron sebelumnya) DIPERBARUI: semua
+        soalnya diganti versi terbaru. Bank soal lain tidak disentuh. Jadwal yang
+        memakai bank ini TETAP ADA; jika jumlah soal berubah, section jadwal tersebut
+        dihapus (lihat section_dihapus) dan harus diatur ulang. Ditolak 409 jika jadwal
+        yang memakai bank ini sudah ada siswa yang mulai ujian (dicek juga saat pratinjau).
+        Gambar diunduh ke MinIO. Jalankan dulu dengan dry_run=true; untuk sungguhan
+        kirim dry_run=false dan konfirmasi "SINKRON BANK SOAL".'
+      parameters:
+      - description: ID bank soal di sianida (uuid), dari GET /sinkron/bank-soal/sianida
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: dry_run & konfirmasi
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend_internal_modules_sinkron_dto.SinkronSatuBankSoalRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Ringkasan pratinjau / hasil sinkronisasi
+          schema:
+            allOf:
+            - $ref: '#/definitions/backend_internal_helpers.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/backend_internal_modules_sinkron_dto.SinkronSatuBankSoalResponse'
+              type: object
+        "400":
+          description: ID tidak valid, format request salah, atau konfirmasi tidak
+            sesuai
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+        "401":
+          description: Token tidak ada/tidak valid
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+        "403":
+          description: Akses hanya untuk admin
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+        "404":
+          description: Bank soal tidak ditemukan di sianida
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+        "409":
+          description: Bank soal sudah dipakai ujian (ada nilai siswa)
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+        "500":
+          description: Gagal menyimpan data (transaksi dibatalkan, data lama utuh)
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+        "502":
+          description: Sianida tidak bisa dihubungi atau membalas error
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+      security:
+      - BearerAuth: []
+      summary: Sinkronisasi satu bank soal dari sianida
+      tags:
+      - Sinkron
+  /sinkron/bank-soal/sianida:
+    get:
+      description: 'Hanya admin. Daftar ringkas semua bank soal semester aktif di
+        sianida (draft & final, tanpa isi soal), beserta keadaannya di aplikasi ujian:
+        sudah_ada (pernah disinkron), jumlah_soal_ujian, jumlah_jadwal yang memakai,
+        dan sudah_dipakai_ujian (sinkron ulang akan ditolak). Pakai id dari daftar
+        ini untuk POST /sinkron/bank-soal/{id}.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Daftar bank soal sianida
+          schema:
+            allOf:
+            - $ref: '#/definitions/backend_internal_helpers.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/backend_internal_modules_sinkron_dto.DaftarBankSoalSianidaResponse'
+              type: object
+        "401":
+          description: Token tidak ada/tidak valid
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+        "403":
+          description: Akses hanya untuk admin
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+        "502":
+          description: Sianida tidak bisa dihubungi atau membalas error
+          schema:
+            $ref: '#/definitions/backend_internal_helpers.Response'
+      security:
+      - BearerAuth: []
+      summary: Daftar bank soal di sianida (untuk sinkron per bank)
+      tags:
+      - Sinkron
   /sinkron/siswa:
     post:
       consumes:
@@ -4319,11 +4773,13 @@ securityDefinitions:
     type: apiKey
 swagger: "2.0"
 tags:
-- description: 'Sinkronisasi data siswa dari sianida. RESET TOTAL: peserta, kelas,
-    jurusan diganti data sianida; nilai, jawaban, jadwal_kelas dihapus permanen. Alur
-    frontend: (1) POST {"dry_run": true} untuk pratinjau, (2) tampilkan ringkasan
-    + minta admin mengetik konfirmasi, (3) POST {"dry_run": false, "konfirmasi": "HAPUS
-    SEMUA DATA SISWA"}.'
+- description: 'Sinkronisasi dari sianida (keduanya RESET TOTAL). POST /sinkron/siswa:
+    peserta, kelas, jurusan diganti data sianida; nilai, jawaban, jadwal_kelas dihapus
+    permanen. POST /sinkron/bank-soal: bank soal & soal diganti data sianida; jadwal,
+    section, jadwal_kelas, nilai, jawaban dihapus permanen. Alur frontend: (1) POST
+    {"dry_run": true} untuk pratinjau, (2) tampilkan ringkasan + minta admin mengetik
+    konfirmasi, (3) POST {"dry_run": false, "konfirmasi": "HAPUS SEMUA DATA SISWA"
+    / "HAPUS SEMUA BANK SOAL"}.'
   name: Sinkron
 - description: Kelola akun admin/guru (khusus admin). Akun tanpa password lokal (login_sianida
     = true) login memakai username & password sianida.

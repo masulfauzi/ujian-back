@@ -44,7 +44,7 @@ import (
 // @description Masukkan token JWT dengan format: Bearer {token}
 
 // @tag.name Sinkron
-// @tag.description Sinkronisasi data siswa dari sianida. RESET TOTAL: peserta, kelas, jurusan diganti data sianida; nilai, jawaban, jadwal_kelas dihapus permanen. Alur frontend: (1) POST {"dry_run": true} untuk pratinjau, (2) tampilkan ringkasan + minta admin mengetik konfirmasi, (3) POST {"dry_run": false, "konfirmasi": "HAPUS SEMUA DATA SISWA"}.
+// @tag.description Sinkronisasi dari sianida (keduanya RESET TOTAL). POST /sinkron/siswa: peserta, kelas, jurusan diganti data sianida; nilai, jawaban, jadwal_kelas dihapus permanen. POST /sinkron/bank-soal: bank soal & soal diganti data sianida; jadwal, section, jadwal_kelas, nilai, jawaban dihapus permanen. Alur frontend: (1) POST {"dry_run": true} untuk pratinjau, (2) tampilkan ringkasan + minta admin mengetik konfirmasi, (3) POST {"dry_run": false, "konfirmasi": "HAPUS SEMUA DATA SISWA" / "HAPUS SEMUA BANK SOAL"}.
 
 // @tag.name User
 // @tag.description Kelola akun admin/guru (khusus admin). Akun tanpa password lokal (login_sianida = true) login memakai username & password sianida.

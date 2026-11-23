@@ -38,6 +38,9 @@ var tabelDireset = []string{"jawaban", "nilai", "jadwal_kelas", "peserta", "kela
 
 type SinkronService interface {
 	SinkronSiswa(req *dto.SinkronRequest) (*dto.SinkronResponse, error)
+	SinkronBankSoal(req *dto.SinkronBankSoalRequest) (*dto.SinkronBankSoalResponse, error)
+	DaftarBankSoalSianida() (*dto.DaftarBankSoalSianidaResponse, error)
+	SinkronSatuBankSoal(idSianida string, req *dto.SinkronSatuBankSoalRequest) (*dto.SinkronSatuBankSoalResponse, error)
 }
 
 type sinkronService struct {
@@ -85,15 +88,9 @@ func (s *sinkronService) SinkronSiswa(req *dto.SinkronRequest) (*dto.SinkronResp
 		return resp, nil
 	}
 
-	// 3. Jangan reset saat ada ujian berjalan (aktivitas_terakhir disimpan sebagai wall-clock WIB).
-	var aktif int64
-	if err := s.db.Table("nilai").
-		Where("wkt_selesai IS NULL AND aktivitas_terakhir >= (now() AT TIME ZONE 'Asia/Jakarta') - interval '" + batasAktivitasUjian + "'").
-		Count(&aktif).Error; err != nil {
+	// 3. Jangan reset saat ada ujian berjalan.
+	if err := s.cekUjianBerlangsung(); err != nil {
 		return nil, err
-	}
-	if aktif > 0 {
-		return nil, fmt.Errorf("%w (%d sesi aktif dalam 2 jam terakhir)", ErrUjianBerlangsung, aktif)
 	}
 
 	// 4. Hapus permanen lalu isi ulang dalam satu transaksi; gagal = rollback, data lama utuh.
@@ -127,15 +124,43 @@ func (s *sinkronService) SinkronSiswa(req *dto.SinkronRequest) (*dto.SinkronResp
 	return resp, nil
 }
 
+// cekUjianBerlangsung menolak reset data saat masih ada sesi ujian aktif
+// (aktivitas_terakhir disimpan sebagai wall-clock WIB).
+func (s *sinkronService) cekUjianBerlangsung() error {
+	var aktif int64
+	if err := s.db.Table("nilai").
+		Where("wkt_selesai IS NULL AND aktivitas_terakhir >= (now() AT TIME ZONE 'Asia/Jakarta') - interval '" + batasAktivitasUjian + "'").
+		Count(&aktif).Error; err != nil {
+		return err
+	}
+	if aktif > 0 {
+		return fmt.Errorf("%w (%d sesi aktif dalam 2 jam terakhir)", ErrUjianBerlangsung, aktif)
+	}
+	return nil
+}
+
 func (s *sinkronService) fetchSianida() (*dto.SianidaSiswaResponse, error) {
+	var data dto.SianidaSiswaResponse
+	if err := ambilDariSianida(configs.GetSyncConfig().URL, &data); err != nil {
+		return nil, err
+	}
+	if len(data.Siswa) == 0 {
+		// Jangan mengosongkan seluruh data ujian karena response kosong.
+		return nil, fmt.Errorf("%w: sianida tidak mengembalikan data siswa", ErrSianida)
+	}
+	return &data, nil
+}
+
+// ambilDariSianida memanggil endpoint sinkron sianida (header X-Ujian-Secret) dan men-decode JSON ke out.
+func ambilDariSianida(url string, out interface{}) error {
 	cfg := configs.GetSyncConfig()
 	if cfg.Secret == "" {
-		return nil, ErrBelumDikonfigurasi
+		return ErrBelumDikonfigurasi
 	}
 
-	req, err := http.NewRequest(http.MethodGet, cfg.URL, nil)
+	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("X-Ujian-Secret", cfg.Secret)
@@ -143,34 +168,29 @@ func (s *sinkronService) fetchSianida() (*dto.SianidaSiswaResponse, error) {
 	client := &http.Client{Timeout: 60 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
-		log.Printf("Sinkron siswa: gagal menghubungi sianida: %v", err)
-		return nil, fmt.Errorf("%w: sianida tidak dapat dihubungi", ErrSianida)
+		log.Printf("Sinkron: gagal menghubungi sianida (%s): %v", url, err)
+		return fmt.Errorf("%w: sianida tidak dapat dihubungi", ErrSianida)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		log.Printf("Sinkron siswa: sianida membalas status %d", resp.StatusCode)
+		log.Printf("Sinkron: sianida (%s) membalas status %d", url, resp.StatusCode)
 		pesan := fmt.Sprintf("sianida membalas status %d", resp.StatusCode)
 		switch resp.StatusCode {
 		case http.StatusUnauthorized:
 			pesan += " (secret tidak cocok)"
 		case http.StatusNotFound:
-			pesan += " (semester aktif tidak ditemukan)"
+			pesan += " (semester aktif tidak ditemukan atau endpoint belum tersedia)"
 		case http.StatusTooManyRequests:
 			pesan += " (terlalu sering, coba lagi 1 menit)"
 		}
-		return nil, fmt.Errorf("%w: %s", ErrSianida, pesan)
+		return fmt.Errorf("%w: %s", ErrSianida, pesan)
 	}
 
-	var data dto.SianidaSiswaResponse
-	if err := json.NewDecoder(resp.Body).Decode(&data); err != nil {
-		return nil, fmt.Errorf("%w: format data tidak valid", ErrSianida)
+	if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
+		return fmt.Errorf("%w: format data tidak valid", ErrSianida)
 	}
-	if len(data.Siswa) == 0 {
-		// Jangan mengosongkan seluruh data ujian karena response kosong.
-		return nil, fmt.Errorf("%w: sianida tidak mengembalikan data siswa", ErrSianida)
-	}
-	return &data, nil
+	return nil
 }
 
 func (s *sinkronService) hitungData() (*dto.JumlahData, error) {

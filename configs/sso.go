@@ -13,15 +13,18 @@ func GetSSOConfig() *SSOConfig {
 	}
 }
 
-// SyncConfig berisi konfigurasi sinkronisasi data siswa dari sianida (GET /api/ujian/siswa).
+// SyncConfig berisi konfigurasi sinkronisasi dari sianida: data siswa (GET /api/ujian/siswa)
+// dan bank soal (GET /api/ujian/bank-soal). Keduanya memakai secret yang sama.
 type SyncConfig struct {
-	URL    string
-	Secret string
+	URL         string
+	BankSoalURL string
+	Secret      string
 }
 
 func GetSyncConfig() *SyncConfig {
 	return &SyncConfig{
-		URL:    getEnv("SIANIDA_SYNC_URL", "https://apps.smkn2semarang.sch.id/api/ujian/siswa"),
-		Secret: getEnv("SIANIDA_SYNC_SECRET", ""),
+		URL:         getEnv("SIANIDA_SYNC_URL", "https://apps.smkn2semarang.sch.id/api/ujian/siswa"),
+		BankSoalURL: getEnv("SIANIDA_SYNC_BANK_SOAL_URL", "https://apps.smkn2semarang.sch.id/api/ujian/bank-soal"),
+		Secret:      getEnv("SIANIDA_SYNC_SECRET", ""),
 	}
 }
