@@ -3369,6 +3369,12 @@
                         "description": "Filter berdasarkan ID kelas (uuid)",
                         "name": "id_kelas",
                         "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari berdasarkan nama, username/NISN, atau nama kelas (tidak peka huruf besar/kecil, bisa digabung dengan id_kelas)",
+                        "name": "search",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -3909,6 +3915,93 @@
                     },
                     "400": {
                         "description": "Gagal restore",
+                        "schema": {
+                            "$ref": "#/definitions/backend_internal_helpers.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/sinkron/siswa": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hanya admin. Menarik siswa aktif semester berjalan dari sianida (GET /api/ujian/siswa) lalu MENGGANTI seluruh data jurusan, kelas, dan peserta. Nilai, jawaban, dan jadwal_kelas ikut DIHAPUS PERMANEN, jadi jadwal harus ditugaskan ulang ke kelas setelahnya. Jalankan dulu dengan dry_run=true untuk melihat ringkasan tanpa mengubah data. Untuk menjalankan sungguhan kirim dry_run=false dan konfirmasi \"HAPUS SEMUA DATA SISWA\". Ditolak jika ada ujian yang aktif dalam 2 jam terakhir. Siswa yang belum punya akun sianida (belum aktivasi) TETAP disinkronkan dengan username sementara NISN (atau NIS) dan dilaporkan di field belum_punya_akun; mereka bisa login ujian setelah aktivasi akun sianida. Field dilewati hanya berisi siswa yang benar-benar tidak bisa dimasukkan (username dobel, kelas tidak dikenal, NISN/NIS kosong). ID jurusan/kelas/peserta memakai UUID dari sianida sehingga stabil di setiap sinkronisasi.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Sinkron"
+                ],
+                "summary": "Sinkronisasi data siswa dari sianida (reset total)",
+                "parameters": [
+                    {
+                        "description": "dry_run \u0026 konfirmasi",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/backend_internal_modules_sinkron_dto.SinkronRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ringkasan pratinjau / hasil sinkronisasi",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/backend_internal_helpers.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/backend_internal_modules_sinkron_dto.SinkronResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Format request salah, konfirmasi tidak sesuai, atau belum dikonfigurasi",
+                        "schema": {
+                            "$ref": "#/definitions/backend_internal_helpers.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak ada/tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/backend_internal_helpers.Response"
+                        }
+                    },
+                    "403": {
+                        "description": "Akses hanya untuk admin",
+                        "schema": {
+                            "$ref": "#/definitions/backend_internal_helpers.Response"
+                        }
+                    },
+                    "409": {
+                        "description": "Masih ada ujian yang sedang berlangsung",
+                        "schema": {
+                            "$ref": "#/definitions/backend_internal_helpers.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "Gagal menyimpan data (transaksi dibatalkan, data lama utuh)",
+                        "schema": {
+                            "$ref": "#/definitions/backend_internal_helpers.Response"
+                        }
+                    },
+                    "502": {
+                        "description": "Sianida tidak bisa dihubungi atau membalas error",
                         "schema": {
                             "$ref": "#/definitions/backend_internal_helpers.Response"
                         }
@@ -6170,6 +6263,175 @@
                 }
             }
         },
+        "backend_internal_modules_sinkron_dto.JumlahData": {
+            "type": "object",
+            "properties": {
+                "jadwal_kelas": {
+                    "type": "integer",
+                    "example": 242
+                },
+                "jawaban": {
+                    "type": "integer",
+                    "example": 199150
+                },
+                "jurusan": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "kelas": {
+                    "type": "integer",
+                    "example": 25
+                },
+                "nilai": {
+                    "type": "integer",
+                    "example": 3673
+                },
+                "peserta": {
+                    "type": "integer",
+                    "example": 857
+                }
+            }
+        },
+        "backend_internal_modules_sinkron_dto.JumlahTambah": {
+            "type": "object",
+            "properties": {
+                "jurusan": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "kelas": {
+                    "type": "integer",
+                    "example": 36
+                },
+                "peserta": {
+                    "type": "integer",
+                    "example": 1276
+                }
+            }
+        },
+        "backend_internal_modules_sinkron_dto.SianidaSemester": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "078fe3b8-a0ac-4a44-9759-3fc48d4cd62b"
+                },
+                "semester": {
+                    "type": "string",
+                    "example": "Ganjil 2026/2027"
+                },
+                "tgl_mulai": {
+                    "type": "string",
+                    "example": "2026-06-01"
+                },
+                "tgl_selesai": {
+                    "type": "string",
+                    "example": "2026-12-31"
+                }
+            }
+        },
+        "backend_internal_modules_sinkron_dto.SinkronRequest": {
+            "type": "object",
+            "properties": {
+                "dry_run": {
+                    "description": "true = pratinjau saja (tidak ada data yang diubah). false = jalankan sinkronisasi sungguhan.",
+                    "type": "boolean",
+                    "example": true
+                },
+                "konfirmasi": {
+                    "description": "Wajib persis \"HAPUS SEMUA DATA SISWA\" jika dry_run false. Diabaikan saat dry_run true.",
+                    "type": "string",
+                    "example": "HAPUS SEMUA DATA SISWA"
+                }
+            }
+        },
+        "backend_internal_modules_sinkron_dto.SinkronResponse": {
+            "type": "object",
+            "properties": {
+                "belum_punya_akun": {
+                    "description": "Siswa yang belum punya akun sianida tetapi TETAP disinkronkan (username sementara). Selalu array, bisa kosong.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/backend_internal_modules_sinkron_dto.SiswaBelumPunyaAkun"
+                    }
+                },
+                "dihapus": {
+                    "description": "Jumlah data yang dihapus permanen (pratinjau: yang akan dihapus)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/backend_internal_modules_sinkron_dto.JumlahData"
+                        }
+                    ]
+                },
+                "dilewati": {
+                    "description": "Siswa yang tidak bisa dimasukkan (username dobel, kelas tidak dikenal, NISN/NIS kosong). Selalu array, bisa kosong.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/backend_internal_modules_sinkron_dto.SiswaDilewati"
+                    }
+                },
+                "ditambahkan": {
+                    "description": "Jumlah data yang dimasukkan dari sianida (pratinjau: yang akan dimasukkan)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/backend_internal_modules_sinkron_dto.JumlahTambah"
+                        }
+                    ]
+                },
+                "dry_run": {
+                    "description": "true jika ini hasil pratinjau (tidak ada data yang diubah)",
+                    "type": "boolean",
+                    "example": true
+                },
+                "semester": {
+                    "description": "Semester aktif di sianida yang datanya dipakai",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/backend_internal_modules_sinkron_dto.SianidaSemester"
+                        }
+                    ]
+                }
+            }
+        },
+        "backend_internal_modules_sinkron_dto.SiswaBelumPunyaAkun": {
+            "type": "object",
+            "properties": {
+                "nama": {
+                    "type": "string",
+                    "example": "ALISYA NOVENA PUTRI MARGIONO"
+                },
+                "nama_kelas": {
+                    "type": "string",
+                    "example": "X AKL 1"
+                },
+                "nisn": {
+                    "type": "string",
+                    "example": "0104361114"
+                },
+                "username": {
+                    "description": "Username sementara yang dipakai di aplikasi ujian",
+                    "type": "string",
+                    "example": "0104361114"
+                }
+            }
+        },
+        "backend_internal_modules_sinkron_dto.SiswaDilewati": {
+            "type": "object",
+            "properties": {
+                "alasan": {
+                    "type": "string",
+                    "example": "belum aktivasi akun sianida (tidak punya username)"
+                },
+                "nama": {
+                    "type": "string",
+                    "example": "ALISYA NOVENA PUTRI MARGIONO"
+                },
+                "nisn": {
+                    "type": "string",
+                    "example": "0104361114"
+                }
+            }
+        },
         "backend_internal_modules_soal_dto.ImportSoalErrorDetail": {
             "type": "object",
             "properties": {
@@ -6320,25 +6582,34 @@
             ],
             "properties": {
                 "email": {
-                    "type": "string"
+                    "description": "Opsional; kosong diisi otomatis \u003cusername\u003e@sianida.local",
+                    "type": "string",
+                    "example": ""
                 },
                 "name": {
                     "type": "string",
-                    "maxLength": 255
+                    "maxLength": 255,
+                    "example": "Budi Santoso"
                 },
                 "password": {
+                    "description": "Kosong = login via sianida (disarankan untuk guru). Diisi (min 6) = akun lokal.",
                     "type": "string",
-                    "minLength": 6
+                    "minLength": 6,
+                    "example": ""
                 },
                 "role": {
+                    "description": "Opsional; saat ini hanya \"admin\" (default)",
                     "type": "string",
                     "enum": [
                         "admin"
-                    ]
+                    ],
+                    "example": "admin"
                 },
                 "username": {
+                    "description": "Username login. Untuk login via sianida harus sama dengan username sianida.",
                     "type": "string",
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "example": "budi.santoso"
                 }
             }
         },
@@ -6346,27 +6617,34 @@
             "type": "object",
             "properties": {
                 "email": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "budi@smkn2semarang.sch.id"
                 },
                 "name": {
                     "type": "string",
-                    "maxLength": 255
+                    "maxLength": 255,
+                    "example": "Budi S."
                 },
                 "password": {
-                    "type": "string"
+                    "description": "Tidak dikirim/null = tidak diubah, \"\" = pindah ke login via sianida, diisi (min 6) = set password lokal",
+                    "type": "string",
+                    "example": ""
                 },
                 "role": {
                     "type": "string",
                     "enum": [
                         "admin"
-                    ]
+                    ],
+                    "example": "admin"
                 },
                 "status": {
+                    "description": "active = bisa login, inactive = tidak bisa login",
                     "type": "string",
                     "enum": [
                         "active",
                         "inactive"
-                    ]
+                    ],
+                    "example": "active"
                 }
             }
         },
@@ -6377,28 +6655,40 @@
                     "type": "string"
                 },
                 "email": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "budi.santoso@sianida.local"
                 },
                 "id": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "5f2c7a1e-8b3d-4c6a-9e21-0d4b7f9a1c33"
                 },
                 "login_sianida": {
-                    "type": "boolean"
+                    "description": "true = login memakai password sianida, false = memakai password lokal",
+                    "type": "boolean",
+                    "example": true
                 },
                 "name": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "Budi Santoso"
                 },
                 "role": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "admin"
                 },
                 "status": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                        "active",
+                        "inactive"
+                    ],
+                    "example": "active"
                 },
                 "updated_at": {
                     "type": "string"
                 },
                 "username": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "budi.santoso"
                 }
             }
         }
@@ -6410,5 +6700,15 @@
             "name": "Authorization",
             "in": "header"
         }
-    }
+    },
+    "tags": [
+        {
+            "description": "Sinkronisasi data siswa dari sianida. RESET TOTAL: peserta, kelas, jurusan diganti data sianida; nilai, jawaban, jadwal_kelas dihapus permanen. Alur frontend: (1) POST {\"dry_run\": true} untuk pratinjau, (2) tampilkan ringkasan + minta admin mengetik konfirmasi, (3) POST {\"dry_run\": false, \"konfirmasi\": \"HAPUS SEMUA DATA SISWA\"}.",
+            "name": "Sinkron"
+        },
+        {
+            "description": "Kelola akun admin/guru (khusus admin). Akun tanpa password lokal (login_sianida = true) login memakai username \u0026 password sianida.",
+            "name": "User"
+        }
+    ]
 }
