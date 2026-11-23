@@ -95,8 +95,15 @@ func UploadFile(ctx context.Context, folder string, file *multipart.FileHeader) 
 
 // DownloadAndUploadFromURL mengunduh file dari sourceURL lalu upload ke MinIO.
 // Mengembalikan filename yang tersimpan di MinIO (bukan path lengkap).
+var downloadClient = &http.Client{Timeout: 30 * time.Second}
+
 func DownloadAndUploadFromURL(ctx context.Context, sourceURL, folder string) (string, error) {
-	resp, err := http.Get(sourceURL)
+	// Timeout agar satu gambar yang macet tidak menggantung import/sinkron soal.
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, sourceURL, nil)
+	if err != nil {
+		return "", fmt.Errorf("URL gambar tidak valid %s: %w", sourceURL, err)
+	}
+	resp, err := downloadClient.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("gagal download dari %s: %w", sourceURL, err)
 	}
