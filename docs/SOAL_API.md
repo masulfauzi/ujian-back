@@ -45,6 +45,7 @@ curl -X GET "http://localhost:3000/api/soal?page=1&page_size=10"
         "id": "abc123def456",
         "id_bank_soal": "5112e444-25d8-4ca6-859f-3d24099f45ce",
         "no_soal": 1,
+        "jenis": "pg",
         "soal": "Berapa hasil dari 2 + 2?",
         "gambar_soal": "https://example.com/soal.jpg",
         "opsi_a": "3",
@@ -104,6 +105,7 @@ curl -X GET "http://localhost:3000/api/soal/bank/5112e444-25d8-4ca6-859f-3d24099
         "id": "abc123def456",
         "id_bank_soal": "5112e444-25d8-4ca6-859f-3d24099f45ce",
         "no_soal": 1,
+        "jenis": "pg",
         "soal": "Berapa hasil dari 2 + 2?",
         "gambar_soal": "https://example.com/soal.jpg",
         "opsi_a": "3",
@@ -216,13 +218,15 @@ Authorization: Bearer <JWT_TOKEN>
 | `gambar_c` | file | ❌ No | Gambar opsi C (max 5MB) |
 | `gambar_d` | file | ❌ No | Gambar opsi D (max 5MB) |
 | `gambar_e` | file | ❌ No | Gambar opsi E (max 5MB) |
-| `kunci` | string | ✅ Yes | Jawaban benar (A/B/C/D/E) |
+| `jenis` | string | ❌ No | Jenis soal: `pg` (default), `pgk`, `bs` — lihat [Jenis Soal](#-jenis-soal). Saat update, jika kosong jenis lama dipertahankan |
+| `kunci` | string | ✅ Yes | Kunci jawaban, formatnya tergantung `jenis` (`B`, `AC`, `BSB`) |
 
 **Validasi:**
 - Format gambar: jpg, jpeg, png, gif, webp
 - Ukuran maksimal: 5MB per file
-- Kunci harus A, B, C, D, atau E
-- Jika kunci adalah D atau E, opsi yang dirujuk tidak boleh kosong
+- Kunci divalidasi sesuai `jenis` (lihat [Jenis Soal](#-jenis-soal))
+- `pgk`: setiap huruf pada kunci harus punya teks opsi atau gambar
+- `bs`: `opsi_a`, `opsi_b`, `opsi_c` wajib terisi (3 pernyataan); `opsi_d`/`opsi_e` diabaikan dan dikosongkan
 
 **Request Example:**
 ```bash
@@ -309,7 +313,8 @@ Authorization: Bearer <JWT_TOKEN>
 | `gambar_c` | file | ❌ No | Gambar opsi C baru (max 5MB) |
 | `gambar_d` | file | ❌ No | Gambar opsi D baru (max 5MB) |
 | `gambar_e` | file | ❌ No | Gambar opsi E baru (max 5MB) |
-| `kunci` | string | ✅ Yes | Jawaban benar (A/B/C/D/E) |
+| `jenis` | string | ❌ No | Jenis soal: `pg` (default), `pgk`, `bs` — lihat [Jenis Soal](#-jenis-soal). Saat update, jika kosong jenis lama dipertahankan |
+| `kunci` | string | ✅ Yes | Kunci jawaban, formatnya tergantung `jenis` (`B`, `AC`, `BSB`) |
 
 **Request Example (Partial Update):**
 ```bash
@@ -442,6 +447,43 @@ curl -X PATCH "http://localhost:3000/api/soal/abc123def456/restore" \
 
 ---
 
+## 🧩 Jenis Soal
+
+| `jenis` | Nama | Opsi yang dipakai | Format `kunci` | Format `jawaban` peserta | Poin |
+|---|---|---|---|---|---|
+| `pg` | Pilihan Ganda | `opsi_a`–`opsi_e` | 1 huruf, mis. `B` | 1 huruf, mis. `B` | benar 1, salah 0 |
+| `pgk` | Pilihan Ganda Kompleks | `opsi_a`–`opsi_e` | ≥ 2 huruf berbeda, mis. `AC` | ≥ 1 huruf, mis. `AC` | 1 hanya jika sama persis dengan kunci, selain itu 0 |
+| `bs` | Benar/Salah | `opsi_a`, `opsi_b`, `opsi_c` = pernyataan 1–3 | tepat 3 karakter `B`/`S`, mis. `BSB` | tepat 3 karakter `B`/`S` | 3 pernyataan benar → 2, 2 benar → 1, 0–1 benar → 0 |
+
+Catatan:
+- Huruf boleh dikirim huruf kecil dan dipisah koma/spasi (`"c, a"`), server menormalkan menjadi terurut tanpa duplikat (`"AC"`).
+- Soal lama (sebelum fitur ini) otomatis ber-`jenis` `pg`.
+- **Acak opsi** (`jadwal.acak_opsi = 1`): opsi `pg` dan `pgk` diacak per peserta; urutan 3 pernyataan `bs` **tidak** diacak. Frontend cukup mengirim huruf sesuai posisi yang ditampilkan, server yang memetakan kembali ke posisi asli.
+- **Nilai akhir** = total poin ÷ total poin maksimal × 100, dengan poin maksimal `pg` = 1, `pgk` = 1, `bs` = 2.
+
+### Menjawab soal (frontend)
+
+`PUT /api/jawaban/:id` dengan body:
+
+```json
+{ "jawaban": "AC" }   // pgk: semua opsi yang dicentang
+{ "jawaban": "BSB" }  // bs: B/S untuk pernyataan 1, 2, 3 secara berurutan
+```
+
+Response jawaban (`GET /api/jawaban/nilai/:id_nilai`, dll.) kini berisi `jenis` dan `skor` (poin yang didapat; `null` jika belum dijawab). `is_benar` = 1 hanya jika poin penuh.
+
+Tampilan yang disarankan:
+- `pgk`: checkbox untuk opsi A–E.
+- `bs`: 3 baris pernyataan (`opsi_a`–`opsi_c`), masing-masing dengan pilihan Benar / Salah. Kirim jawaban setelah ketiganya terisi.
+
+### Import Excel
+
+Kolom **I** pada template (`GET /api/soal/template`) adalah `jenis` (`pg`/`pgk`/`bs`, kosong = `pg`). Kolom `kunci` (H) mengikuti format di tabel di atas.
+
+Panduan lengkap untuk membuat file import ini dari aplikasi administrasi sekolah (desain tabel, form guru, export Excel): [PANDUAN_INTEGRASI_SOAL_ADMIN.md](PANDUAN_INTEGRASI_SOAL_ADMIN.md).
+
+---
+
 ## 📊 Response Format
 
 Semua response mengikuti format standard:
@@ -476,8 +518,12 @@ Semua response mengikuti format standard:
 | 201 | Create soal successfully | Soal berhasil dibuat |
 | 400 | Invalid request format | Format request tidak sesuai |
 | 400 | Resource not found | Soal tidak ditemukan |
-| 400 | kunci harus A, B, C, D, atau E | Validasi kunci gagal |
-| 400 | opsi D/E tidak boleh kosong jika kunci D/E | Validasi opsi gagal |
+| 400 | kunci harus A, B, C, D, atau E | Validasi kunci `pg` gagal |
+| 400 | jenis soal harus salah satu dari: pg, pgk, bs | Jenis tidak dikenal |
+| 400 | kunci pilihan ganda kompleks harus minimal 2 huruf berbeda dari A-E, mis. AC | Validasi kunci `pgk` gagal |
+| 400 | soal benar/salah harus berisi tepat 3 karakter B atau S, mis. BSB | Validasi kunci/jawaban `bs` gagal |
+| 400 | soal benar/salah wajib berisi 3 pernyataan di opsi_a, opsi_b, dan opsi_c | Pernyataan `bs` kurang |
+| 400 | opsi X pada kunci pilihan ganda kompleks tidak boleh kosong | Kunci `pgk` merujuk opsi kosong |
 | 401 | Unauthorized | JWT token tidak valid/expired |
 | 404 | Resource not found | Soal tidak ditemukan |
 | 500 | Internal server error | Error di server |
@@ -489,7 +535,7 @@ Semua response mengikuti format standard:
 1. **Soft Delete**: Data yang didelete tidak benar-benar dihapus dari database, hanya ditandai dengan deleted_at
 2. **Pagination**: Gunakan pagination pada GET /api/soal untuk performa optimal
 3. **Filter by Bank**: Endpoint GET /api/soal/bank/:id sangat penting untuk filter soal per bank_soal
-4. **Kunci Validation**: Ensure kunci merujuk ke opsi yang valid (tidak kosong)
+4. **Kunci Validation**: Format kunci tergantung `jenis` (lihat [Jenis Soal](#-jenis-soal))
 5. **Authorization**: Semua write operations (POST, PUT, DELETE, PATCH) memerlukan JWT token
 6. **Images**: Field gambar_* bersifat opsional dan dapat berupa URL
 
