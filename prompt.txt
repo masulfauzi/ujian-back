@@ -2,17 +2,14 @@ buatkan issue.md yang berisi perencanaan untuk nanti diimplementasikan oleh juni
 
 isi dari perencanaannya adalah sebagai berikut:
 
-tambahkan logika untuk insert tabel nilai.
-setelah insert nilai, ambil semua data dari tabel soal where id_jadwal = id_jadwal order by rand().
-insert data tersebut ke tabel jawaban dengan mapping sebagai berikut:
-- id_nilai diambil dari tabel nilai
-- id_soal diambil dari tabel soal
-- jawaban null
-- is_benar null
-- id_peserta diambil dari tabel peserta
-- no_urut di isi urut sesuai order by rand()
+buatkan saya endpoint baru untuk melakukan export nilai.
+data yang dikirim adalah id_jadwal yang merupakan kolom id pada tabel jadwal.
+dari id tersebut, carilah semua nilai yang terdapat pada tabel nilai dengan filter whre id_jadwal = id.
+cek juga id_kelas yang ada pada tabel jadwal_kelas dengan filter where id_jadwal = id.
+jika semua data sudah lengkap buat file excel dari tabel nilai berdasarkan id_kelas yang ada.
+misal dalam id yang dikiri ada 10 kelas, maka buat 10 file excel, kemudian jadikan dalam 1 file zip yang bisa di download.
 
-buatkan juga dokumentasinya agar mudah dalam implementasi di frontend
+buatkan juga dokumentasinya agar mudah dalam impleentasi di frontend.
 
 
 jelaskan tahapan yang harus dilakukan untuk mengimplementasikan fitur ini.
