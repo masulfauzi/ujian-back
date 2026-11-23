@@ -23,6 +23,7 @@ import (
 	mapelroutes "backend/internal/modules/mapel/routes"
 	pesertaroutes "backend/internal/modules/peserta/routes"
 	sectionroutes "backend/internal/modules/section/routes"
+	sinkronroutes "backend/internal/modules/sinkron/routes"
 	soalroutes "backend/internal/modules/soal/routes"
 	ujiantokenroutes "backend/internal/modules/ujian_token/routes"
 	userroutes "backend/internal/modules/user/routes"
@@ -41,6 +42,12 @@ import (
 // @in header
 // @name Authorization
 // @description Masukkan token JWT dengan format: Bearer {token}
+
+// @tag.name Sinkron
+// @tag.description Sinkronisasi data siswa dari sianida. RESET TOTAL: peserta, kelas, jurusan diganti data sianida; nilai, jawaban, jadwal_kelas dihapus permanen. Alur frontend: (1) POST {"dry_run": true} untuk pratinjau, (2) tampilkan ringkasan + minta admin mengetik konfirmasi, (3) POST {"dry_run": false, "konfirmasi": "HAPUS SEMUA DATA SISWA"}.
+
+// @tag.name User
+// @tag.description Kelola akun admin/guru (khusus admin). Akun tanpa password lokal (login_sianida = true) login memakai username & password sianida.
 
 func main() {
 	if err := configs.LoadEnv(); err != nil {
@@ -115,4 +122,5 @@ func setupRoutes(app *fiber.App, appConfig *configs.AppConfig) {
 	jawabanroutes.SetupJawabanRoutes(app, database.DB)
 	sectionroutes.SetupSectionRoutes(app, database.DB)
 	ujiantokenroutes.SetupUjianTokenRoutes(app)
+	sinkronroutes.SetupSinkronRoutes(app, database.DB)
 }
