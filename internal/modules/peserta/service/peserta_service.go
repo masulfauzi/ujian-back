@@ -30,7 +30,7 @@ func pesertaWithKelasToResponse(p *repository.PesertaWithKelas) *dto.PesertaResp
 type PesertaService interface {
 	CreatePeserta(req *dto.CreatePesertaRequest) (*dto.PesertaResponse, error)
 	GetPesertaByID(id string) (*dto.PesertaResponse, error)
-	GetAllPeserta(page, pageSize int, idKelas string) (*dto.PesertaListResponse, error)
+	GetAllPeserta(page, pageSize int, idKelas, search string) (*dto.PesertaListResponse, error)
 	UpdatePeserta(id string, req *dto.UpdatePesertaRequest) (*dto.PesertaResponse, error)
 	DeletePeserta(id string) error
 	RestorePeserta(id string) error
@@ -86,7 +86,7 @@ func (s *pesertaService) GetPesertaByID(id string) (*dto.PesertaResponse, error)
 	return pesertaWithKelasToResponse(peserta), nil
 }
 
-func (s *pesertaService) GetAllPeserta(page, pageSize int, idKelas string) (*dto.PesertaListResponse, error) {
+func (s *pesertaService) GetAllPeserta(page, pageSize int, idKelas, search string) (*dto.PesertaListResponse, error) {
 	if page <= 0 {
 		page = 1
 	}
@@ -94,7 +94,7 @@ func (s *pesertaService) GetAllPeserta(page, pageSize int, idKelas string) (*dto
 		pageSize = 10
 	}
 
-	pesertaList, total, err := s.repo.GetAll(page, pageSize, idKelas)
+	pesertaList, total, err := s.repo.GetAll(page, pageSize, idKelas, search)
 	if err != nil {
 		return nil, err
 	}
@@ -179,7 +179,7 @@ func (s *pesertaService) RestorePeserta(id string) error {
 // sebagai panduan gunting. Kartu bersifat global (tidak terikat jadwal/ujian tertentu) dan
 // tidak menampilkan password — hanya nama, username, dan kelas.
 func (s *pesertaService) GenerateKartuUjianPDF(idKelas string) ([]byte, error) {
-	pesertaList, total, err := s.repo.GetAll(1, 99999, idKelas)
+	pesertaList, total, err := s.repo.GetAll(1, 99999, idKelas, "")
 	if err != nil {
 		return nil, err
 	}
