@@ -447,23 +447,24 @@ func (s *soalService) validateSoal(jenis, kunci string, opsi []string, adaGambar
 }
 
 func (s *soalService) modelToResponse(soal *model.Soal) *dto.SoalResponse {
+	images := config.GetUploadConfig()
 	return &dto.SoalResponse{
 		ID:         soal.ID,
 		IdBankSoal: soal.IdBankSoal,
 		NoSoal:     soal.NoSoal,
 		Jenis:      soal.Jenis,
 		Soal:       soal.Soal,
-		GambarSoal: s.buildImageURL(soal.GambarSoal, "soal"),
+		GambarSoal: images.ImageURL("soal", soal.GambarSoal),
 		OpsiA:      soal.OpsiA,
 		OpsiB:      soal.OpsiB,
 		OpsiC:      soal.OpsiC,
 		OpsiD:      soal.OpsiD,
 		OpsiE:      soal.OpsiE,
-		GambarA:    s.buildImageURL(soal.GambarA, "opsi"),
-		GambarB:    s.buildImageURL(soal.GambarB, "opsi"),
-		GambarC:    s.buildImageURL(soal.GambarC, "opsi"),
-		GambarD:    s.buildImageURL(soal.GambarD, "opsi"),
-		GambarE:    s.buildImageURL(soal.GambarE, "opsi"),
+		GambarA:    images.ImageURL("opsi", soal.GambarA),
+		GambarB:    images.ImageURL("opsi", soal.GambarB),
+		GambarC:    images.ImageURL("opsi", soal.GambarC),
+		GambarD:    images.ImageURL("opsi", soal.GambarD),
+		GambarE:    images.ImageURL("opsi", soal.GambarE),
 		Kunci:      soal.Kunci,
 		CreatedAt:  soal.CreatedAt.Format("2006-01-02 15:04:05"),
 		UpdatedAt:  soal.UpdatedAt.Format("2006-01-02 15:04:05"),
@@ -479,14 +480,6 @@ func (s *soalService) downloadGambar(ctx context.Context, sourceBase, filename, 
 		return ""
 	}
 	return stored
-}
-
-func (s *soalService) buildImageURL(filename, folder string) string {
-	if filename == "" {
-		return ""
-	}
-	cfg := config.GetUploadConfig()
-	return fmt.Sprintf("%s/%s/%s", cfg.ImageBaseURL, folder, filename)
 }
 
 func (s *soalService) ImportSoalFromExcel(ctx context.Context, req *dto.ImportSoalRequest) (*dto.ImportSoalResponse, error) {
@@ -557,11 +550,11 @@ func (s *soalService) ImportSoalFromExcel(ctx context.Context, req *dto.ImportSo
 		// Upload gambar dari source URL ke MinIO jika ada
 		sourceBase := config.GetSoalImageSourceURL()
 		gambarSoal := s.downloadGambar(ctx, sourceBase, excelRow.GambarSoal, "soal")
-		gambarA    := s.downloadGambar(ctx, sourceBase, excelRow.GambarA,    "opsi")
-		gambarB    := s.downloadGambar(ctx, sourceBase, excelRow.GambarB,    "opsi")
-		gambarC    := s.downloadGambar(ctx, sourceBase, excelRow.GambarC,    "opsi")
-		gambarD    := s.downloadGambar(ctx, sourceBase, excelRow.GambarD,    "opsi")
-		gambarE    := s.downloadGambar(ctx, sourceBase, excelRow.GambarE,    "opsi")
+		gambarA := s.downloadGambar(ctx, sourceBase, excelRow.GambarA, "opsi")
+		gambarB := s.downloadGambar(ctx, sourceBase, excelRow.GambarB, "opsi")
+		gambarC := s.downloadGambar(ctx, sourceBase, excelRow.GambarC, "opsi")
+		gambarD := s.downloadGambar(ctx, sourceBase, excelRow.GambarD, "opsi")
+		gambarE := s.downloadGambar(ctx, sourceBase, excelRow.GambarE, "opsi")
 
 		// Create soal model
 		soal := model.Soal{

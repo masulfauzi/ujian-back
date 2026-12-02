@@ -8,6 +8,7 @@ import (
 	"math/rand"
 	"strings"
 
+	"backend/internal/config"
 	"backend/internal/constants"
 	"backend/internal/modules/jawaban/dto"
 	"backend/internal/modules/jawaban/model"
@@ -348,7 +349,9 @@ func detailToResponse(r *repository.JawabanWithDetail, terbatas bool) *dto.Jawab
 			kunci = randomizeOpsi(r)
 	}
 
+	images := config.GetUploadConfig()
 	resp := &dto.JawabanResponse{
+		GambarSoal:  images.ImageURL("soal", r.GambarSoal),
 		ID:          r.ID,
 		IDNilai:     r.IDNilai,
 		IDSoal:      r.IDSoal,
@@ -362,11 +365,11 @@ func detailToResponse(r *repository.JawabanWithDetail, terbatas bool) *dto.Jawab
 		OpsiC:       opsiC,
 		OpsiD:       opsiD,
 		OpsiE:       opsiE,
-		GambarA:     gambarA,
-		GambarB:     gambarB,
-		GambarC:     gambarC,
-		GambarD:     gambarD,
-		GambarE:     gambarE,
+		GambarA:     images.ImageURL("opsi", gambarA),
+		GambarB:     images.ImageURL("opsi", gambarB),
+		GambarC:     images.ImageURL("opsi", gambarC),
+		GambarD:     images.ImageURL("opsi", gambarD),
+		GambarE:     images.ImageURL("opsi", gambarE),
 		IDPeserta:   r.IDPeserta,
 		NamaPeserta: r.NamaPeserta,
 		Jawaban:     r.Jawaban,

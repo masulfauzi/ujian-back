@@ -476,6 +476,12 @@ Tampilan yang disarankan:
 - `pgk`: checkbox untuk opsi A–E.
 - `bs`: 3 baris pernyataan (`opsi_a`–`opsi_c`), masing-masing dengan pilihan Benar / Salah. Kirim jawaban setelah ketiganya terisi.
 
+### Gambar dalam respons jawaban
+
+Respons API jawaban, termasuk daftar per sesi/per section dan hasil `PUT /api/jawaban/:id`, menyertakan `gambar_soal` dan `gambar_a`–`gambar_e`. Field yang tidak memiliki gambar bernilai `""`; field lainnya berisi URL HTTP(S) absolut yang dapat langsung dipakai sebagai `src` tanpa menambahkan base URL di frontend. Gambar opsi mengikuti urutan opsi yang dikirim saat pengacakan aktif.
+
+Contoh `gambar_soal`: `https://images.example.com/gambar-soal/soal/pertanyaan.png`. Host MinIO (`MINIO_ENDPOINT`) harus dapat diakses oleh browser peserta.
+
 ### Import Excel
 
 Kolom **I** pada template (`GET /api/soal/template`) adalah `jenis` (`pg`/`pgk`/`bs`, kosong = `pg`). Kolom `kunci` (H) mengikuti format di tabel di atas.

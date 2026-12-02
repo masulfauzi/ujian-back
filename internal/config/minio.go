@@ -20,14 +20,20 @@ func GetMinioConfig() MinioConfig {
 		endpoint = "http://localhost:9000"
 	}
 
+	useSSL := strings.ToLower(os.Getenv("MINIO_USE_SSL")) == "true"
 	publicURL := endpoint
+	if !strings.HasPrefix(endpoint, "http://") && !strings.HasPrefix(endpoint, "https://") {
+		scheme := "http"
+		if useSSL {
+			scheme = "https"
+		}
+		publicURL = scheme + "://" + endpoint
+	}
 
 	// SDK membutuhkan host:port tanpa scheme
 	sdkEndpoint := endpoint
 	sdkEndpoint = strings.TrimPrefix(sdkEndpoint, "https://")
 	sdkEndpoint = strings.TrimPrefix(sdkEndpoint, "http://")
-
-	useSSL := strings.ToLower(os.Getenv("MINIO_USE_SSL")) == "true"
 
 	bucket := os.Getenv("MINIO_BUCKET")
 	if bucket == "" {

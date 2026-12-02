@@ -21,6 +21,7 @@ type JawabanWithDetail struct {
 	OpsiC       string  `gorm:"column:opsi_c"`
 	OpsiD       string  `gorm:"column:opsi_d"`
 	OpsiE       string  `gorm:"column:opsi_e"`
+	GambarSoal  string  `gorm:"column:gambar_soal"`
 	GambarA     string  `gorm:"column:gambar_a"`
 	GambarB     string  `gorm:"column:gambar_b"`
 	GambarC     string  `gorm:"column:gambar_c"`
@@ -130,6 +131,7 @@ func (r *jawabanRepository) GetByIDWithDetail(id string) (*JawabanWithDetail, er
 			soal.opsi_c,
 			soal.opsi_d,
 			soal.opsi_e,
+			soal.gambar_soal,
 			soal.gambar_a,
 			soal.gambar_b,
 			soal.gambar_c,
@@ -209,6 +211,7 @@ func (r *jawabanRepository) GetAllWithDetail(page, pageSize int, idNilai, idPese
 			soal.opsi_c,
 			soal.opsi_d,
 			soal.opsi_e,
+			soal.gambar_soal,
 			soal.gambar_a,
 			soal.gambar_b,
 			soal.gambar_c,
@@ -253,6 +256,7 @@ func (r *jawabanRepository) GetByNilaiIDInRange(idNilai string, noUrutAwal, noUr
 			soal.opsi_c,
 			soal.opsi_d,
 			soal.opsi_e,
+			soal.gambar_soal,
 			soal.gambar_a,
 			soal.gambar_b,
 			soal.gambar_c,

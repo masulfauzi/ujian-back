@@ -1,6 +1,7 @@
 package config
 
 import (
+	"net/url"
 	"os"
 	"strings"
 )
@@ -22,6 +23,17 @@ func GetUploadConfig() UploadConfig {
 		AllowedFormats:  []string{"jpg", "jpeg", "png", "gif", "webp"},
 		ImageBaseURL:    imageBaseURL,
 	}
+}
+
+// ImageURL resolves a stored image name to a public URL.
+func (c UploadConfig) ImageURL(folder, filename string) string {
+	if filename == "" {
+		return ""
+	}
+	if u, err := url.Parse(filename); err == nil && u.Host != "" && (u.Scheme == "http" || u.Scheme == "https") {
+		return filename
+	}
+	return c.ImageBaseURL + "/" + folder + "/" + url.PathEscape(filename)
 }
 
 func GetSoalImageSourceURL() string {
