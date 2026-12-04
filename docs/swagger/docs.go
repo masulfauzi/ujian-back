@@ -1641,7 +1641,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Dipakai peserta untuk mengisi/mengganti pilihan jawaban satu soal dalam sesi ujiannya. Format jawaban sesuai jenis soal: pg 1 huruf (mis. B), pgk satu atau lebih huruf (mis. AC), bs 3 karakter B/S untuk pernyataan 1-3 (mis. BSB). Server langsung menghitung skor \u0026 is_benar dengan membandingkan ke kunci (memperhitungkan unshuffle opsi jika acak_opsi aktif; pernyataan bs tidak diacak). Skor: pg/pgk 1 jika sama persis; bs 2 (3 benar), 1 (2 benar), 0 (0-1 benar). Ditolak 403 jika soal berada di section yang belum terbuka (sesi ber-section yang belum selesai). Untuk peserta (atau tanpa token), field kunci, is_benar, dan skor dikosongkan sampai sesi selesai dan jadwal berakhir (wkt_selesai + durasi).",
+                "description": "Dipakai peserta untuk mengisi/mengganti pilihan jawaban satu soal dalam sesi ujiannya. Format jawaban sesuai jenis soal: pg 1 huruf (mis. B), pgk satu atau lebih huruf (mis. AC), bs 3 karakter B/S untuk pernyataan 1-3 (mis. BSB). Server langsung menghitung skor \u0026 is_benar dengan membandingkan ke kunci (memperhitungkan unshuffle opsi jika acak_opsi aktif; pernyataan bs tidak diacak). Skor jika sama persis: pg 1, pgk 2 (selain itu 0); bs 2 (3 benar), 1 (2 benar), 0 (0-1 benar). Ditolak 403 jika soal berada di section yang belum terbuka (sesi ber-section yang belum selesai). Untuk peserta (atau tanpa token), field kunci, is_benar, dan skor dikosongkan sampai sesi selesai dan jadwal berakhir (wkt_selesai + durasi).",
                 "consumes": [
                     "application/json"
                 ],
@@ -2915,6 +2915,89 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Gagal mengambil data",
+                        "schema": {
+                            "$ref": "#/definitions/backend_internal_helpers.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/nilai/jadwal/{id_jadwal}/hitung-ulang": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Default hanya pratinjau. Gunakan terapkan=true untuk menyimpan nilai sesi selesai yang memiliki data jawaban. Nilai manual dapat tertimpa.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Nilai"
+                ],
+                "summary": "Hitung ulang nilai satu jadwal (khusus admin)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID jadwal (UUID)",
+                        "name": "id_jadwal",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Simpan perubahan",
+                        "name": "terapkan",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/backend_internal_helpers.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/backend_internal_modules_nilai_dto.HitungUlangJadwalResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/backend_internal_helpers.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/backend_internal_helpers.Response"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/backend_internal_helpers.Response"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/backend_internal_helpers.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
                         "schema": {
                             "$ref": "#/definitions/backend_internal_helpers.Response"
                         }
@@ -6243,6 +6326,26 @@ const docTemplate = `{
                 }
             }
         },
+        "backend_internal_modules_nilai_dto.HitungUlangJadwalResponse": {
+            "type": "object",
+            "properties": {
+                "diterapkan": {
+                    "type": "boolean"
+                },
+                "id_jadwal": {
+                    "type": "string"
+                },
+                "jumlah_perubahan": {
+                    "type": "integer"
+                },
+                "perubahan": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/backend_internal_modules_nilai_dto.PerubahanNilai"
+                    }
+                }
+            }
+        },
         "backend_internal_modules_nilai_dto.MulaiUjianRequest": {
             "type": "object",
             "properties": {
@@ -6315,6 +6418,23 @@ const docTemplate = `{
                 },
                 "wkt_selesai": {
                     "type": "string"
+                }
+            }
+        },
+        "backend_internal_modules_nilai_dto.PerubahanNilai": {
+            "type": "object",
+            "properties": {
+                "id_nilai": {
+                    "type": "string"
+                },
+                "id_peserta": {
+                    "type": "string"
+                },
+                "nilai_baru": {
+                    "type": "number"
+                },
+                "nilai_lama": {
+                    "type": "number"
                 }
             }
         },

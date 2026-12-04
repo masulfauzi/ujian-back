@@ -59,6 +59,7 @@ type NilaiService interface {
 	DeleteNilai(id string) error
 	RestoreNilai(id string) error
 	MulaiUjian(idPeserta, idJadwal, token string) (*dto.NilaiResponse, bool, error)
+	HitungUlangJadwal(idJadwal string, terapkan bool) (*dto.HitungUlangJadwalResponse, error)
 	ExportNilaiByJadwal(idJadwal string) (*ExportResult, error)
 	AnalisisSoalByJadwal(idJadwal string) (*ExportResult, error)
 	AdvanceSection(idNilai, idPeserta string) (*dto.SectionProgressResponse, error)

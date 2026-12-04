@@ -25,6 +25,7 @@ func SetupNilaiRoutes(app *fiber.App, db *gorm.DB) {
 	// Dua-segmen path: aman dari konflik dengan /:id (beda kedalaman)
 	nilai.Get("/peserta/:id_peserta", ctrl.GetNilaiByPeserta)
 	nilai.Get("/jadwal/:id_jadwal", ctrl.GetNilaiByJadwal)
+	nilai.Post("/jadwal/:id_jadwal/hitung-ulang", middleware.JWTAuth(), middleware.AdminOnly(), ctrl.HitungUlangJadwal)
 	nilai.Get("/export/:id_jadwal", middleware.JWTAuth(), ctrl.ExportNilai)
 	nilai.Get("/analisis/:id_jadwal", middleware.JWTAuth(), ctrl.AnalisisSoal)
 	nilai.Post("/mulai-ujian/:id_jadwal", middleware.JWTAuth(), ctrl.MulaiUjian)

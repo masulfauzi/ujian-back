@@ -92,7 +92,7 @@ func NormalizeJawaban(jenis, jawaban string) (string, error) {
 }
 
 // HitungSkor menghitung poin satu jawaban yang sudah dinormalisasi.
-// pg/pgk: sama persis dengan kunci → 1, selain itu 0.
+// pg: sama persis dengan kunci → 1; pgk: sama persis → 2, selain itu 0.
 // bs: 0-1 pernyataan benar → 0, 2 benar → 1, 3 benar → 2. isBenar = 1 hanya jika poin penuh.
 func HitungSkor(jenis, jawaban, kunci string) (skor, isBenar int) {
 	if jenis == constants.JenisSoalBS {
@@ -111,6 +111,9 @@ func HitungSkor(jenis, jawaban, kunci string) (skor, isBenar int) {
 		return skor, isBenar
 	}
 	if jawaban == kunci {
+		if jenis == constants.JenisSoalPGK {
+			return 2, 1
+		}
 		return 1, 1
 	}
 	return 0, 0

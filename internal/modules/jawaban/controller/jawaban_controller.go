@@ -201,7 +201,7 @@ func (c *JawabanController) GetJawabanByPeserta(ctx *fiber.Ctx) error {
 
 // UpdateJawaban godoc
 // @Summary Submit/update jawaban satu soal
-// @Description Dipakai peserta untuk mengisi/mengganti pilihan jawaban satu soal dalam sesi ujiannya. Format jawaban sesuai jenis soal: pg 1 huruf (mis. B), pgk satu atau lebih huruf (mis. AC), bs 3 karakter B/S untuk pernyataan 1-3 (mis. BSB). Server langsung menghitung skor & is_benar dengan membandingkan ke kunci (memperhitungkan unshuffle opsi jika acak_opsi aktif; pernyataan bs tidak diacak). Skor: pg/pgk 1 jika sama persis; bs 2 (3 benar), 1 (2 benar), 0 (0-1 benar). Ditolak 403 jika soal berada di section yang belum terbuka (sesi ber-section yang belum selesai). Untuk peserta (atau tanpa token), field kunci, is_benar, dan skor dikosongkan sampai sesi selesai dan jadwal berakhir (wkt_selesai + durasi).
+// @Description Dipakai peserta untuk mengisi/mengganti pilihan jawaban satu soal dalam sesi ujiannya. Format jawaban sesuai jenis soal: pg 1 huruf (mis. B), pgk satu atau lebih huruf (mis. AC), bs 3 karakter B/S untuk pernyataan 1-3 (mis. BSB). Server langsung menghitung skor & is_benar dengan membandingkan ke kunci (memperhitungkan unshuffle opsi jika acak_opsi aktif; pernyataan bs tidak diacak). Skor jika sama persis: pg 1, pgk 2 (selain itu 0); bs 2 (3 benar), 1 (2 benar), 0 (0-1 benar). Ditolak 403 jika soal berada di section yang belum terbuka (sesi ber-section yang belum selesai). Untuk peserta (atau tanpa token), field kunci, is_benar, dan skor dikosongkan sampai sesi selesai dan jadwal berakhir (wkt_selesai + durasi).
 // @Tags Jawaban
 // @Accept json
 // @Produce json

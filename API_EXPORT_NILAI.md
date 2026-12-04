@@ -8,6 +8,16 @@ kemudian semua file dikemas dalam **satu file ZIP** yang siap diunduh.
 
 ---
 
+## Hitung ulang nilai sebelum ekspor (khusus admin)
+
+- `POST /api/nilai/jadwal/{id_jadwal}/hitung-ulang` — pratinjau tanpa penyimpanan.
+- `POST /api/nilai/jadwal/{id_jadwal}/hitung-ulang?terapkan=true` — hitung ulang dan simpan perubahan.
+
+Keduanya memerlukan JWT admin dan tidak memerlukan body. Respons `data` berisi `id_jadwal`, `diterapkan`, `jumlah_perubahan`, dan array `perubahan` (`id_nilai`, `id_peserta`, `nilai_lama`, `nilai_baru`). Hanya nilai berbeda dari sesi selesai yang memiliki data jawaban yang disertakan. Mode penerapan menghitung ulang berdasarkan data saat request, bukan menyimpan hasil pratinjau sebelumnya.
+
+Periksa pratinjau dan cadangkan nilai lama sebelum menerapkan: nilai yang dikoreksi manual dapat tertimpa. Jawaban dan waktu ujian tidak diubah. Unduh ulang Excel setelah penerapan selesai.
+
+
 ## 🔌 Endpoint
 
 ```

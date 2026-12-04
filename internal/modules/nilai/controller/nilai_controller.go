@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -11,6 +12,8 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type NilaiController struct {
@@ -402,4 +405,38 @@ func (c *NilaiController) AnalisisSoal(ctx *fiber.Ctx) error {
 	ctx.Set("Content-Type", "application/zip")
 	ctx.Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, filename))
 	return ctx.Send(result.ZipBytes)
+}
+
+// HitungUlangJadwal godoc
+// @Summary Hitung ulang nilai satu jadwal (khusus admin)
+// @Description Default hanya pratinjau. Gunakan terapkan=true untuk menyimpan nilai sesi selesai yang memiliki data jawaban. Nilai manual dapat tertimpa.
+// @Tags Nilai
+// @Produce json
+// @Security BearerAuth
+// @Param id_jadwal path string true "ID jadwal (UUID)"
+// @Param terapkan query boolean false "Simpan perubahan" default(false)
+// @Success 200 {object} helpers.Response{data=dto.HitungUlangJadwalResponse}
+// @Failure 400 {object} helpers.Response
+// @Failure 401 {object} helpers.Response
+// @Failure 403 {object} helpers.Response
+// @Failure 404 {object} helpers.Response
+// @Failure 500 {object} helpers.Response
+// @Router /nilai/jadwal/{id_jadwal}/hitung-ulang [post]
+func (c *NilaiController) HitungUlangJadwal(ctx *fiber.Ctx) error {
+	id, err := uuid.Parse(ctx.Params("id_jadwal"))
+	if err != nil {
+		return helpers.ErrorResponse(ctx, fiber.StatusBadRequest, "ID jadwal tidak valid", nil)
+	}
+	mode := ctx.Query("terapkan", "false")
+	if mode != "true" && mode != "false" {
+		return helpers.ErrorResponse(ctx, fiber.StatusBadRequest, "terapkan harus true atau false", nil)
+	}
+	resp, err := c.service.HitungUlangJadwal(id.String(), mode == "true")
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return helpers.ErrorResponse(ctx, fiber.StatusNotFound, "Jadwal tidak ditemukan", nil)
+	}
+	if err != nil {
+		return helpers.ErrorResponse(ctx, fiber.StatusInternalServerError, "Gagal menghitung ulang nilai", nil)
+	}
+	return helpers.SuccessResponse(ctx, fiber.StatusOK, "Hitung ulang nilai berhasil", resp)
 }

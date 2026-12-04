@@ -452,14 +452,14 @@ curl -X PATCH "http://localhost:3000/api/soal/abc123def456/restore" \
 | `jenis` | Nama | Opsi yang dipakai | Format `kunci` | Format `jawaban` peserta | Poin |
 |---|---|---|---|---|---|
 | `pg` | Pilihan Ganda | `opsi_a`–`opsi_e` | 1 huruf, mis. `B` | 1 huruf, mis. `B` | benar 1, salah 0 |
-| `pgk` | Pilihan Ganda Kompleks | `opsi_a`–`opsi_e` | ≥ 2 huruf berbeda, mis. `AC` | ≥ 1 huruf, mis. `AC` | 1 hanya jika sama persis dengan kunci, selain itu 0 |
+| `pgk` | Pilihan Ganda Kompleks | `opsi_a`–`opsi_e` | ≥ 2 huruf berbeda, mis. `AC` | ≥ 1 huruf, mis. `AC` | 2 hanya jika sama persis dengan kunci, selain itu 0 |
 | `bs` | Benar/Salah | `opsi_a`, `opsi_b`, `opsi_c` = pernyataan 1–3 | tepat 3 karakter `B`/`S`, mis. `BSB` | tepat 3 karakter `B`/`S` | 3 pernyataan benar → 2, 2 benar → 1, 0–1 benar → 0 |
 
 Catatan:
 - Huruf boleh dikirim huruf kecil dan dipisah koma/spasi (`"c, a"`), server menormalkan menjadi terurut tanpa duplikat (`"AC"`).
 - Soal lama (sebelum fitur ini) otomatis ber-`jenis` `pg`.
 - **Acak opsi** (`jadwal.acak_opsi = 1`): opsi `pg` dan `pgk` diacak per peserta; urutan 3 pernyataan `bs` **tidak** diacak. Frontend cukup mengirim huruf sesuai posisi yang ditampilkan, server yang memetakan kembali ke posisi asli.
-- **Nilai akhir** = total poin ÷ total poin maksimal × 100, dengan poin maksimal `pg` = 1, `pgk` = 1, `bs` = 2.
+- **Nilai akhir** = total poin ÷ total poin maksimal × 100, dengan poin maksimal `pg` = 1, `pgk` = 2, `bs` = 2.
 
 ### Menjawab soal (frontend)
 

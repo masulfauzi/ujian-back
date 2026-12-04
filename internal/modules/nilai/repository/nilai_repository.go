@@ -41,6 +41,7 @@ type NilaiRepository interface {
 	GetByJadwalAndKelas(idJadwal, idKelas string) ([]NilaiExportRow, error)
 	CheckDuplicate(idPeserta, idJadwal string) (bool, error)
 	GetByPesertaAndJadwal(idPeserta, idJadwal string) (*model.Nilai, error)
+	HitungUlangJadwal(idJadwal string, terapkan bool) ([]PerubahanNilai, error)
 	HitungNilai(idNilai string) (float64, error)
 	Update(nilai *model.Nilai) error
 	Delete(id string) error
@@ -204,15 +205,11 @@ func (r *nilaiRepository) GetByPesertaAndJadwal(idPeserta, idJadwal string) (*mo
 }
 
 // HitungNilai = total poin ÷ total poin maksimal × 100.
-// Poin maks: soal bs = 2, pg/pgk = 1. Jawaban lama (sebelum ada kolom skor) memakai is_benar.
+// Poin maks: pgk dan bs = 2, pg = 1. Skor PGK lama yang benar dihitung sebagai 2.
 func (r *nilaiRepository) HitungNilai(idNilai string) (float64, error) {
 	var hasil float64
 	err := r.db.Raw(`
-		SELECT COALESCE(
-			SUM(COALESCE(jawaban.skor, jawaban.is_benar, 0)) * 100.0
-				/ NULLIF(SUM(CASE WHEN soal.jenis = 'bs' THEN 2 ELSE 1 END), 0),
-			0
-		)
+		SELECT ` + rumusNilaiSQL + `
 		FROM jawaban
 		INNER JOIN soal ON soal.id = jawaban.id_soal
 		WHERE jawaban.id_nilai = ? AND jawaban.deleted_at IS NULL

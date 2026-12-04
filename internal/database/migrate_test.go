@@ -72,8 +72,8 @@ func TestMigrateJawabanPostgres(t *testing.T) {
 			score              int
 		}{
 			{"pg", "A", "A", 1},
-			{"pgk", "AC", "AC", 1},
-			{"pgk", "ABCDE", "ABCDE", 1},
+			{"pgk", "AC", "AC", 2},
+			{"pgk", "ABCDE", "ABCDE", 2},
 			{"bs", "BSB", "BSB", 2},
 			{"bs", "BSS", "BSB", 1},
 		} {

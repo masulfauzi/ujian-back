@@ -78,7 +78,7 @@ Informasi penilaian (dihitung di aplikasi ujian, ditampilkan ke guru sebagai ket
 | Jenis | Poin maksimal | Cara penilaian |
 |---|---|---|
 | `pg` | 1 | Benar 1, salah 0 |
-| `pgk` | 1 | 1 hanya jika **semua** pilihan peserta sama persis dengan kunci, selain itu 0 |
+| `pgk` | 2 | 2 hanya jika **semua** pilihan peserta sama persis dengan kunci, selain itu 0 |
 | `bs` | 2 | 3 pernyataan benar → 2, 2 benar → 1, 0–1 benar → 0 |
 
 Nilai akhir peserta = total poin ÷ total poin maksimal × 100.

@@ -54,7 +54,7 @@ Kode bersama: `internal/helpers` (response), `internal/middleware` (CORS, logger
 
 - Migrasi otomatis saat startup lewat [internal/database/migrate.go](internal/database/migrate.go). Model baru **wajib** ditambahkan ke daftar `AutoMigrate`.
 - Perubahan tipe kolom, drop index, dan unique index dilakukan dengan `db.Exec` raw SQL di file yang sama. Unique index memakai partial index `WHERE deleted_at IS NULL`.
-- Jenis soal (`soal.jenis`): `pg` (kunci 1 huruf), `pgk` (kunci ≥2 huruf, mis. `AC`), `bs` (3 pernyataan di opsi_a–c, kunci 3 karakter B/S, mis. `BSB`). Normalisasi, validasi, skor, dan pemetaan acak opsi ada di [internal/utils/soal_jenis.go](internal/utils/soal_jenis.go). Skor per jawaban disimpan di `jawaban.skor`; `HitungNilai` = total poin ÷ poin maks (bs = 2, lainnya 1) × 100. Opsi soal `bs` tidak pernah diacak.
+- Jenis soal (`soal.jenis`): `pg` (kunci 1 huruf), `pgk` (kunci ≥2 huruf, mis. `AC`), `bs` (3 pernyataan di opsi_a–c, kunci 3 karakter B/S, mis. `BSB`). Normalisasi, validasi, skor, dan pemetaan acak opsi ada di [internal/utils/soal_jenis.go](internal/utils/soal_jenis.go). Skor per jawaban disimpan di `jawaban.skor`; `HitungNilai` = total poin ÷ poin maks (pgk dan bs = 2, pg = 1) × 100. Opsi soal `bs` tidak pernah diacak.
 - Kolom bernilai boolean disimpan sebagai `smallint` 0/1 (`jawaban.is_benar`, `jadwal.acak_soal`, `jadwal.acak_opsi`, `jadwal.wajib_token`); saat select manual gunakan cast `::int`.
 
 ## Hal yang perlu diperhatikan
