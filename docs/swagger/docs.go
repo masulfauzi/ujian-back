@@ -268,6 +268,12 @@ const docTemplate = `{
                         "description": "Jumlah per halaman",
                         "name": "page_size",
                         "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari sebagian nama bank soal atau nama mata pelajaran (tidak peka kapitalisasi)",
+                        "name": "search",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -382,6 +388,12 @@ const docTemplate = `{
                         "default": 10,
                         "description": "Jumlah per halaman",
                         "name": "page_size",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari sebagian nama bank soal atau nama mata pelajaran (tidak peka kapitalisasi)",
+                        "name": "search",
                         "in": "query"
                     }
                 ],

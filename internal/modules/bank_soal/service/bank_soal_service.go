@@ -15,8 +15,8 @@ import (
 type BankSoalService interface {
 	CreateBankSoal(req *dto.CreateBankSoalRequest) (*dto.BankSoalResponse, error)
 	GetBankSoalByID(id string) (*dto.BankSoalResponse, error)
-	GetAllBankSoal(page, pageSize int) (*dto.BankSoalListResponse, error)
-	GetBankSoalByMapel(mapelID string, page, pageSize int) (*dto.BankSoalListResponse, error)
+	GetAllBankSoal(page, pageSize int, search string) (*dto.BankSoalListResponse, error)
+	GetBankSoalByMapel(mapelID string, page, pageSize int, search string) (*dto.BankSoalListResponse, error)
 	UpdateBankSoal(id string, req *dto.UpdateBankSoalRequest) (*dto.BankSoalResponse, error)
 	DeleteBankSoal(id string) error
 	RestoreBankSoal(id string) error
@@ -57,8 +57,8 @@ func (s *bankSoalService) GetBankSoalByID(id string) (*dto.BankSoalResponse, err
 	return s.joinedToResponse(bankSoal), nil
 }
 
-func (s *bankSoalService) GetAllBankSoal(page, pageSize int) (*dto.BankSoalListResponse, error) {
-	bankSoals, total, err := s.repo.GetAllWithMapel(page, pageSize)
+func (s *bankSoalService) GetAllBankSoal(page, pageSize int, search string) (*dto.BankSoalListResponse, error) {
+	bankSoals, total, err := s.repo.GetAllWithMapel(page, pageSize, search)
 	if err != nil {
 		return nil, err
 	}
@@ -86,8 +86,8 @@ func (s *bankSoalService) GetAllBankSoal(page, pageSize int) (*dto.BankSoalListR
 	}, nil
 }
 
-func (s *bankSoalService) GetBankSoalByMapel(mapelID string, page, pageSize int) (*dto.BankSoalListResponse, error) {
-	bankSoals, total, err := s.repo.GetByMapelIDWithMapel(mapelID, page, pageSize)
+func (s *bankSoalService) GetBankSoalByMapel(mapelID string, page, pageSize int, search string) (*dto.BankSoalListResponse, error) {
+	bankSoals, total, err := s.repo.GetByMapelIDWithMapel(mapelID, page, pageSize, search)
 	if err != nil {
 		return nil, err
 	}

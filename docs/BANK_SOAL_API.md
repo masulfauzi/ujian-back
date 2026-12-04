@@ -28,6 +28,7 @@ Endpoint GET bersifat public (tidak memerlukan authentication).
 |-----------|------|---------|-------------|
 | `page` | integer | 1 | Nomor halaman |
 | `page_size` | integer | 10 | Jumlah data per halaman |
+| `search` | string | kosong | Cari sebagian nama bank soal atau nama mata pelajaran tanpa membedakan kapitalisasi |
 
 **Request Example:**
 ```bash
@@ -77,6 +78,7 @@ curl -X GET "http://localhost:3000/api/bank-soal?page=1&page_size=10"
 |-----------|------|---------|-------------|
 | `page` | integer | 1 | Nomor halaman |
 | `page_size` | integer | 10 | Jumlah data per halaman |
+| `search` | string | kosong | Cari sebagian nama bank soal atau nama mata pelajaran tanpa membedakan kapitalisasi |
 
 **Request Example:**
 ```bash
