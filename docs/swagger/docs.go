@@ -619,6 +619,12 @@ const docTemplate = `{
                         "description": "Jumlah per halaman",
                         "name": "page_size",
                         "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari sebagian nama ujian atau nama bank soal (tidak peka huruf besar/kecil)",
+                        "name": "search",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -1043,6 +1049,12 @@ const docTemplate = `{
                         "default": 10,
                         "description": "Jumlah per halaman",
                         "name": "page_size",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari sebagian nama ujian atau nama bank soal (tidak peka huruf besar/kecil)",
+                        "name": "search",
                         "in": "query"
                     }
                 ],
@@ -5880,6 +5892,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "gambar_e": {
+                    "type": "string"
+                },
+                "gambar_soal": {
                     "type": "string"
                 },
                 "id": {

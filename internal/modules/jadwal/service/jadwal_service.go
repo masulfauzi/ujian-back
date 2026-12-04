@@ -23,8 +23,8 @@ var jakartaLoc, _ = time.LoadLocation("Asia/Jakarta")
 type JadwalService interface {
 	CreateJadwal(req *dto.CreateJadwalRequest) (*dto.JadwalResponse, error)
 	GetJadwalByID(id string) (*dto.JadwalResponse, error)
-	GetAllJadwal(page, pageSize int) (*dto.JadwalListResponse, error)
-	GetJadwalByBankSoal(bankSoalID string, page, pageSize int) (*dto.JadwalListResponse, error)
+	GetAllJadwal(page, pageSize int, search string) (*dto.JadwalListResponse, error)
+	GetJadwalByBankSoal(bankSoalID string, page, pageSize int, search string) (*dto.JadwalListResponse, error)
 	UpdateJadwal(id string, req *dto.UpdateJadwalRequest) (*dto.JadwalResponse, error)
 	DeleteJadwal(id string) error
 	RestoreJadwal(id string) error
@@ -115,7 +115,7 @@ func (s *jadwalService) GetJadwalByID(id string) (*dto.JadwalResponse, error) {
 	return jelasToResponse(jadwal), nil
 }
 
-func (s *jadwalService) GetAllJadwal(page, pageSize int) (*dto.JadwalListResponse, error) {
+func (s *jadwalService) GetAllJadwal(page, pageSize int, search string) (*dto.JadwalListResponse, error) {
 	if page <= 0 {
 		page = 1
 	}
@@ -123,7 +123,7 @@ func (s *jadwalService) GetAllJadwal(page, pageSize int) (*dto.JadwalListRespons
 		pageSize = 10
 	}
 
-	jadwalList, total, err := s.repo.GetAllWithBankSoal(page, pageSize)
+	jadwalList, total, err := s.repo.GetAllWithBankSoal(page, pageSize, search)
 	if err != nil {
 		return nil, err
 	}
@@ -144,7 +144,7 @@ func (s *jadwalService) GetAllJadwal(page, pageSize int) (*dto.JadwalListRespons
 	}, nil
 }
 
-func (s *jadwalService) GetJadwalByBankSoal(bankSoalID string, page, pageSize int) (*dto.JadwalListResponse, error) {
+func (s *jadwalService) GetJadwalByBankSoal(bankSoalID string, page, pageSize int, search string) (*dto.JadwalListResponse, error) {
 	if page <= 0 {
 		page = 1
 	}
@@ -152,7 +152,7 @@ func (s *jadwalService) GetJadwalByBankSoal(bankSoalID string, page, pageSize in
 		pageSize = 10
 	}
 
-	jadwalList, total, err := s.repo.GetByBankSoalID(bankSoalID, page, pageSize)
+	jadwalList, total, err := s.repo.GetByBankSoalID(bankSoalID, page, pageSize, search)
 	if err != nil {
 		return nil, err
 	}
@@ -201,13 +201,13 @@ func (s *jadwalService) UpdateJadwal(id string, req *dto.UpdateJadwalRequest) (*
 	}
 
 	existing.IDBankSoal = req.IDBankSoal
-	existing.NamaUjian  = req.NamaUjian
-	existing.Tingkat    = req.Tingkat
-	existing.WktMulai   = wktMulai
+	existing.NamaUjian = req.NamaUjian
+	existing.Tingkat = req.Tingkat
+	existing.WktMulai = wktMulai
 	existing.WktSelesai = wktSelesai
-	existing.Durasi     = req.Durasi
-	existing.AcakSoal   = req.AcakSoal
-	existing.AcakOpsi   = req.AcakOpsi
+	existing.Durasi = req.Durasi
+	existing.AcakSoal = req.AcakSoal
+	existing.AcakOpsi = req.AcakOpsi
 	existing.WajibToken = req.WajibToken
 
 	if err := s.repo.Update(existing); err != nil {

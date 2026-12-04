@@ -2,25 +2,26 @@ package repository
 
 import (
 	"backend/internal/modules/jadwal/model"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
 )
 
 type JadwalWithBankSoal struct {
-	ID           string  `gorm:"column:id"`
-	IDBankSoal   string  `gorm:"column:id_bank_soal"`
-	NamaBankSoal string  `gorm:"column:nama_bank_soal"`
-	NamaUjian    string  `gorm:"column:nama_ujian"`
-	Tingkat      string  `gorm:"column:tingkat"`
-	WktMulai     string  `gorm:"column:wkt_mulai"`
-	WktSelesai   string  `gorm:"column:wkt_selesai"`
-	Durasi       int     `gorm:"column:durasi"`
-	AcakSoal     int     `gorm:"column:acak_soal"`
-	AcakOpsi     int     `gorm:"column:acak_opsi"`
-	WajibToken   int     `gorm:"column:wajib_token"`
-	CreatedAt    string  `gorm:"column:created_at"`
-	UpdatedAt    string  `gorm:"column:updated_at"`
+	ID           string `gorm:"column:id"`
+	IDBankSoal   string `gorm:"column:id_bank_soal"`
+	NamaBankSoal string `gorm:"column:nama_bank_soal"`
+	NamaUjian    string `gorm:"column:nama_ujian"`
+	Tingkat      string `gorm:"column:tingkat"`
+	WktMulai     string `gorm:"column:wkt_mulai"`
+	WktSelesai   string `gorm:"column:wkt_selesai"`
+	Durasi       int    `gorm:"column:durasi"`
+	AcakSoal     int    `gorm:"column:acak_soal"`
+	AcakOpsi     int    `gorm:"column:acak_opsi"`
+	WajibToken   int    `gorm:"column:wajib_token"`
+	CreatedAt    string `gorm:"column:created_at"`
+	UpdatedAt    string `gorm:"column:updated_at"`
 }
 
 type KelasDetail struct {
@@ -75,8 +76,8 @@ type JadwalRepository interface {
 	GetByID(id string) (*model.Jadwal, error)
 	GetByIDWithBankSoal(id string) (*JadwalWithBankSoal, error)
 	GetByIDWithKelas(id string) (*JadwalWithKelas, error)
-	GetAllWithBankSoal(page, pageSize int) ([]JadwalWithBankSoal, int64, error)
-	GetByBankSoalID(bankSoalID string, page, pageSize int) ([]JadwalWithBankSoal, int64, error)
+	GetAllWithBankSoal(page, pageSize int, search string) ([]JadwalWithBankSoal, int64, error)
+	GetByBankSoalID(bankSoalID string, page, pageSize int, search string) ([]JadwalWithBankSoal, int64, error)
 	GetAktifHariIniByKelas(idKelas, idPeserta string) ([]JadwalAktifWithStatus, error)
 	GetAcakOpsiForPesertaSoal(pesertaID, soalID string) (int, error)
 	Update(jadwal *model.Jadwal) error
@@ -185,7 +186,15 @@ func (r *jadwalRepository) GetByIDWithKelas(id string) (*JadwalWithKelas, error)
 	}, nil
 }
 
-func (r *jadwalRepository) GetAllWithBankSoal(page, pageSize int) ([]JadwalWithBankSoal, int64, error) {
+func (r *jadwalRepository) GetAllWithBankSoal(page, pageSize int, search string) ([]JadwalWithBankSoal, int64, error) {
+	return r.listJadwal(page, pageSize, search, nil)
+}
+
+func (r *jadwalRepository) GetByBankSoalID(bankSoalID string, page, pageSize int, search string) ([]JadwalWithBankSoal, int64, error) {
+	return r.listJadwal(page, pageSize, search, &bankSoalID)
+}
+
+func (r *jadwalRepository) listJadwal(page, pageSize int, search string, bankSoalID *string) ([]JadwalWithBankSoal, int64, error) {
 	var jadwalList []JadwalWithBankSoal
 	var total int64
 
@@ -198,61 +207,26 @@ func (r *jadwalRepository) GetAllWithBankSoal(page, pageSize int) ([]JadwalWithB
 
 	offset := (page - 1) * pageSize
 
-	err := r.db.
-		Table("jadwal").
-		Joins("INNER JOIN bank_soal ON jadwal.id_bank_soal = bank_soal.id").
-		Where("jadwal.deleted_at IS NULL").
-		Count(&total).Error
-	if err != nil {
+	query := r.db.Table("jadwal").Joins("INNER JOIN bank_soal ON jadwal.id_bank_soal = bank_soal.id").Where("jadwal.deleted_at IS NULL")
+	if bankSoalID != nil {
+		query = query.Where("jadwal.id_bank_soal = ?", *bankSoalID)
+	}
+	if search != "" {
+		pola := "%" + strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(search) + "%"
+		query = query.Where("(jadwal.nama_ujian ILIKE ? OR bank_soal.nama_bank_soal ILIKE ?)", pola, pola)
+	}
+	if err := query.Session(&gorm.Session{}).Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
-
-	err = r.db.
-		Table("jadwal").
+	err := query.
 		Select("jadwal.id, jadwal.id_bank_soal, bank_soal.nama_bank_soal, jadwal.nama_ujian, jadwal.tingkat, TO_CHAR(jadwal.wkt_mulai, 'YYYY-MM-DD HH24:MI:SS') AS wkt_mulai, TO_CHAR(jadwal.wkt_selesai, 'YYYY-MM-DD HH24:MI:SS') AS wkt_selesai, jadwal.durasi, jadwal.acak_soal::int AS acak_soal, jadwal.acak_opsi::int AS acak_opsi, jadwal.wajib_token::int AS wajib_token, TO_CHAR(jadwal.created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at, TO_CHAR(jadwal.updated_at, 'YYYY-MM-DD HH24:MI:SS') AS updated_at").
-		Joins("INNER JOIN bank_soal ON jadwal.id_bank_soal = bank_soal.id").
-		Where("jadwal.deleted_at IS NULL").
+		Order("jadwal.wkt_mulai ASC, jadwal.id ASC").
 		Offset(offset).
 		Limit(pageSize).
 		Scan(&jadwalList).Error
 
 	return jadwalList, total, err
 }
-
-func (r *jadwalRepository) GetByBankSoalID(bankSoalID string, page, pageSize int) ([]JadwalWithBankSoal, int64, error) {
-	var jadwalList []JadwalWithBankSoal
-	var total int64
-
-	if page <= 0 {
-		page = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	offset := (page - 1) * pageSize
-
-	err := r.db.
-		Table("jadwal").
-		Joins("INNER JOIN bank_soal ON jadwal.id_bank_soal = bank_soal.id").
-		Where("jadwal.id_bank_soal = ? AND jadwal.deleted_at IS NULL", bankSoalID).
-		Count(&total).Error
-	if err != nil {
-		return nil, 0, err
-	}
-
-	err = r.db.
-		Table("jadwal").
-		Select("jadwal.id, jadwal.id_bank_soal, bank_soal.nama_bank_soal, jadwal.nama_ujian, jadwal.tingkat, TO_CHAR(jadwal.wkt_mulai, 'YYYY-MM-DD HH24:MI:SS') AS wkt_mulai, TO_CHAR(jadwal.wkt_selesai, 'YYYY-MM-DD HH24:MI:SS') AS wkt_selesai, jadwal.durasi, jadwal.acak_soal::int AS acak_soal, jadwal.acak_opsi::int AS acak_opsi, jadwal.wajib_token::int AS wajib_token, TO_CHAR(jadwal.created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at, TO_CHAR(jadwal.updated_at, 'YYYY-MM-DD HH24:MI:SS') AS updated_at").
-		Joins("INNER JOIN bank_soal ON jadwal.id_bank_soal = bank_soal.id").
-		Where("jadwal.id_bank_soal = ? AND jadwal.deleted_at IS NULL", bankSoalID).
-		Offset(offset).
-		Limit(pageSize).
-		Scan(&jadwalList).Error
-
-	return jadwalList, total, err
-}
-
 func (r *jadwalRepository) GetAktifHariIniByKelas(idKelas, idPeserta string) ([]JadwalAktifWithStatus, error) {
 	var jadwalList []JadwalAktifWithStatus
 

@@ -46,6 +46,7 @@ Mengambil daftar semua jadwal dengan pagination.
 |-----------|------|---------|-----------|
 | `page` | integer | 1 | Nomor halaman |
 | `page_size` | integer | 10 | Jumlah data per halaman |
+| `search` | string | kosong | Cari sebagian nama ujian atau nama bank soal tanpa membedakan kapitalisasi |
 
 **Example Request:**
 
@@ -170,6 +171,7 @@ Mengambil daftar jadwal berdasarkan bank soal tertentu.
 |-----------|------|---------|-----------|
 | `page` | integer | 1 | Nomor halaman |
 | `page_size` | integer | 10 | Jumlah data per halaman |
+| `search` | string | kosong | Cari sebagian nama ujian atau nama bank soal tanpa membedakan kapitalisasi |
 
 **Example Request:**
 
@@ -611,7 +613,7 @@ Untuk endpoint yang mengembalikan list (GET /api/jadwal, GET /api/jadwal/bank-so
 - `page_size` — Default: 10, Max: 100 (tidak divalidasi, tapi sebaiknya ≤ 100)
 
 Response akan mencakup:
-- `total` — Total jumlah data di database
+- `total` — Total jumlah jadwal yang cocok dengan filter, sebelum pagination
 - `page` — Halaman saat ini
 - `page_size` — Jumlah item per halaman
 - `total_page` — Total jumlah halaman

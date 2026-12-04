@@ -2,6 +2,7 @@ package controller
 
 import (
 	"strconv"
+	"strings"
 
 	"backend/internal/helpers"
 	"backend/internal/modules/jadwal/dto"
@@ -51,6 +52,7 @@ func (c *JadwalController) CreateJadwal(ctx *fiber.Ctx) error {
 // @Produce json
 // @Param page query int false "Halaman" default(1)
 // @Param page_size query int false "Jumlah per halaman" default(10)
+// @Param search query string false "Cari sebagian nama ujian atau nama bank soal (tidak peka huruf besar/kecil)"
 // @Success 200 {object} helpers.Response{data=dto.JadwalListResponse} "Get all jadwal successfully"
 // @Failure 500 {object} helpers.Response "Gagal mengambil data"
 // @Router /jadwal [get]
@@ -68,7 +70,7 @@ func (c *JadwalController) GetAllJadwal(ctx *fiber.Ctx) error {
 		pageSizeNum = 10
 	}
 
-	resp, err := c.service.GetAllJadwal(pageNum, pageSizeNum)
+	resp, err := c.service.GetAllJadwal(pageNum, pageSizeNum, strings.TrimSpace(ctx.Query("search")))
 	if err != nil {
 		return helpers.ErrorResponse(ctx, fiber.StatusInternalServerError, err.Error(), nil)
 	}
@@ -83,6 +85,7 @@ func (c *JadwalController) GetAllJadwal(ctx *fiber.Ctx) error {
 // @Param bank_soal_id path string true "ID bank soal (uuid)"
 // @Param page query int false "Halaman" default(1)
 // @Param page_size query int false "Jumlah per halaman" default(10)
+// @Param search query string false "Cari sebagian nama ujian atau nama bank soal (tidak peka huruf besar/kecil)"
 // @Success 200 {object} helpers.Response{data=dto.JadwalListResponse} "Get jadwal by bank soal successfully"
 // @Failure 500 {object} helpers.Response "Gagal mengambil data"
 // @Router /jadwal/bank-soal/{bank_soal_id} [get]
@@ -101,7 +104,7 @@ func (c *JadwalController) GetJadwalByBankSoal(ctx *fiber.Ctx) error {
 		pageSizeNum = 10
 	}
 
-	resp, err := c.service.GetJadwalByBankSoal(bankSoalID, pageNum, pageSizeNum)
+	resp, err := c.service.GetJadwalByBankSoal(bankSoalID, pageNum, pageSizeNum, strings.TrimSpace(ctx.Query("search")))
 	if err != nil {
 		return helpers.ErrorResponse(ctx, fiber.StatusInternalServerError, err.Error(), nil)
 	}

@@ -406,6 +406,8 @@ definitions:
         type: string
       gambar_e:
         type: string
+      gambar_soal:
+        type: string
       id:
         type: string
       id_nilai:
@@ -1790,6 +1792,11 @@ paths:
         in: query
         name: page_size
         type: integer
+      - description: Cari sebagian nama ujian atau nama bank soal (tidak peka huruf
+          besar/kecil)
+        in: query
+        name: search
+        type: string
       produces:
       - application/json
       responses:
@@ -2162,6 +2169,11 @@ paths:
         in: query
         name: page_size
         type: integer
+      - description: Cari sebagian nama ujian atau nama bank soal (tidak peka huruf
+          besar/kecil)
+        in: query
+        name: search
+        type: string
       produces:
       - application/json
       responses:
