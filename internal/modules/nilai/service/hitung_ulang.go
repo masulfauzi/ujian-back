@@ -8,8 +8,18 @@ func (s *nilaiService) HitungUlangJadwal(idJadwal string, terapkan bool) (*dto.H
 		return nil, err
 	}
 	perubahan := make([]dto.PerubahanNilai, 0, len(rows))
+	ditutup := 0
 	for _, row := range rows {
 		perubahan = append(perubahan, dto.PerubahanNilai(row))
+		if row.Ditutup {
+			ditutup++
+		}
 	}
-	return &dto.HitungUlangJadwalResponse{IDJadwal: idJadwal, Diterapkan: terapkan, JumlahPerubahan: len(perubahan), Perubahan: perubahan}, nil
+	return &dto.HitungUlangJadwalResponse{
+		IDJadwal:        idJadwal,
+		Diterapkan:      terapkan,
+		JumlahPerubahan: len(perubahan),
+		JumlahDitutup:   ditutup,
+		Perubahan:       perubahan,
+	}, nil
 }

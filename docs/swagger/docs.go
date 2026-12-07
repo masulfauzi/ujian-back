@@ -2929,7 +2929,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Default hanya pratinjau. Gunakan terapkan=true untuk menyimpan nilai sesi selesai yang memiliki data jawaban. Nilai manual dapat tertimpa.",
+                "description": "Default hanya pratinjau. Gunakan terapkan=true untuk menyimpan nilai sesi yang memiliki data jawaban. Jika jadwal sudah berakhir, sesi yang wkt_selesai-nya masih kosong ikut ditutup: wkt_selesai diisi aktivitas_terakhir (fallback wkt_mulai) lalu nilainya dihitung. Nilai manual dapat tertimpa.",
                 "produces": [
                     "application/json"
                 ],
@@ -6335,6 +6335,9 @@ const docTemplate = `{
                 "id_jadwal": {
                     "type": "string"
                 },
+                "jumlah_ditutup": {
+                    "type": "integer"
+                },
                 "jumlah_perubahan": {
                     "type": "integer"
                 },
@@ -6424,6 +6427,9 @@ const docTemplate = `{
         "backend_internal_modules_nilai_dto.PerubahanNilai": {
             "type": "object",
             "properties": {
+                "ditutup": {
+                    "type": "boolean"
+                },
                 "id_nilai": {
                     "type": "string"
                 },
@@ -6435,6 +6441,9 @@ const docTemplate = `{
                 },
                 "nilai_lama": {
                     "type": "number"
+                },
+                "wkt_selesai": {
+                    "type": "string"
                 }
             }
         },

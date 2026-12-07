@@ -28,14 +28,24 @@ func TestHitungUlangJadwalPostgres(t *testing.T) {
 	}
 	defer tx.Rollback()
 	for _, sql := range []string{
-		`CREATE TEMP TABLE jadwal (id text PRIMARY KEY, deleted_at timestamp)`,
-		`CREATE TEMP TABLE nilai (id text PRIMARY KEY, id_jadwal text, id_peserta text, nilai double precision, deleted_at timestamp, wkt_selesai timestamp, updated_at timestamp)`,
+		`CREATE TEMP TABLE jadwal (id text PRIMARY KEY, wkt_selesai timestamp, deleted_at timestamp)`,
+		`CREATE TEMP TABLE nilai (id text PRIMARY KEY, id_jadwal text, id_peserta text, nilai double precision, deleted_at timestamp, wkt_mulai timestamp, aktivitas_terakhir timestamp, wkt_selesai timestamp, updated_at timestamp)`,
 		`CREATE TEMP TABLE soal (id text PRIMARY KEY, jenis text)`,
 		`CREATE TEMP TABLE jawaban (id_nilai text, id_soal text, skor smallint, is_benar smallint, deleted_at timestamp)`,
-		`INSERT INTO jadwal VALUES ('j',NULL),('lain',NULL)`,
-		`INSERT INTO nilai VALUES ('selesai','j','p',10,NULL,'2026-01-01',NULL),('aktif','j','p',10,NULL,NULL,NULL),('hapus','j','p',10,now(),now(),NULL),('kosong','j','p',10,NULL,now(),NULL),('luar','lain','p',10,NULL,now(),NULL)`,
+		// j sudah berakhir, berjalan belum berakhir
+		`INSERT INTO jadwal VALUES ('j','2000-01-01',NULL),('lain','2000-01-01',NULL),('berjalan','2999-01-01',NULL)`,
+		`INSERT INTO nilai VALUES
+		 ('selesai','j','p',10,NULL,'2026-01-01 07:00','2026-01-01 08:00','2026-01-01 09:00',NULL),
+		 ('aktif','j','p',10,NULL,'2026-01-01 07:00','2026-01-01 08:30',NULL,NULL),
+		 ('tanpa_waktu','j','p',10,NULL,NULL,NULL,NULL,NULL),
+		 ('hapus','j','p',10,now(),NULL,NULL,now(),NULL),
+		 ('kosong','j','p',10,NULL,NULL,NULL,now(),NULL),
+		 ('luar','lain','p',10,NULL,NULL,NULL,now(),NULL),
+		 ('masih_ujian','berjalan','p',10,NULL,'2026-01-01 07:00','2026-01-01 08:30',NULL,NULL)`,
 		`INSERT INTO soal VALUES ('a','pgk'),('b','bs'),('c','pg')`,
-		`INSERT INTO jawaban VALUES ('selesai','a',1,1,NULL),('selesai','b',1,0,NULL),('selesai','c',NULL,NULL,NULL),('aktif','a',2,1,NULL),('hapus','a',2,1,NULL),('luar','a',2,1,NULL),('kosong','a',2,1,now())`,
+		`INSERT INTO jawaban VALUES ('selesai','a',1,1,NULL),('selesai','b',1,0,NULL),('selesai','c',NULL,NULL,NULL),
+		 ('aktif','a',2,1,NULL),('tanpa_waktu','a',2,1,NULL),('hapus','a',2,1,NULL),('luar','a',2,1,NULL),('kosong','a',2,1,now()),
+		 ('masih_ujian','a',2,1,NULL)`,
 	} {
 		if err := tx.Exec(sql).Error; err != nil {
 			t.Fatal(err)
@@ -46,24 +56,40 @@ func TestHitungUlangJadwalPostgres(t *testing.T) {
 	if err != nil || expected != 60 {
 		t.Fatalf("single score = %v, err = %v", expected, err)
 	}
-	check := func(apply bool, want int) {
+	check := func(idJadwal string, apply bool, want int) []PerubahanNilai {
 		t.Helper()
-		rows, err := repo.HitungUlangJadwal("j", apply)
+		rows, err := repo.HitungUlangJadwal(idJadwal, apply)
 		if err != nil || len(rows) != want {
-			t.Fatalf("apply=%v rows=%+v err=%v", apply, rows, err)
+			t.Fatalf("jadwal=%s apply=%v rows=%+v err=%v", idJadwal, apply, rows, err)
 		}
-		if want == 1 && (rows[0].IDNilai != "selesai" || rows[0].NilaiLama != 10 || rows[0].NilaiBaru != expected) {
-			t.Fatalf("incorrect change: %+v", rows[0])
+		return rows
+	}
+	verify := func(rows []PerubahanNilai) {
+		t.Helper()
+		// urut id_nilai: aktif, selesai
+		a, s := rows[0], rows[1]
+		if a.IDNilai != "aktif" || !a.Ditutup || a.NilaiBaru != 100 || a.WktSelesai == nil || *a.WktSelesai != "2026-01-01 08:30:00" {
+			t.Fatalf("incorrect closed session: %+v", a)
+		}
+		if s.IDNilai != "selesai" || s.Ditutup || s.NilaiLama != 10 || s.NilaiBaru != expected {
+			t.Fatalf("incorrect change: %+v", s)
 		}
 	}
-	check(false, 1)
+	verify(check("j", false, 2))
 	var changed int64
-	if err := tx.Table("nilai").Where("nilai <> 10").Count(&changed).Error; err != nil || changed != 0 {
-		t.Fatalf("preview modified scores: %d, %v", changed, err)
+	if err := tx.Table("nilai").Where("nilai <> 10 OR (id = 'aktif' AND wkt_selesai IS NOT NULL)").Count(&changed).Error; err != nil || changed != 0 {
+		t.Fatalf("preview modified data: %d, %v", changed, err)
 	}
-	check(true, 1)
-	check(true, 0)
-	if err := tx.Table("nilai").Where("nilai <> 10").Count(&changed).Error; err != nil || changed != 1 {
+	verify(check("j", true, 2))
+	check("j", true, 0)
+	if err := tx.Table("nilai").Where("nilai <> 10").Count(&changed).Error; err != nil || changed != 2 {
 		t.Fatalf("updated count: %d, %v", changed, err)
+	}
+	if err := tx.Table("nilai").Where("id = 'tanpa_waktu' AND wkt_selesai IS NULL AND nilai = 10").Count(&changed).Error; err != nil || changed != 1 {
+		t.Fatalf("session without time should be skipped: %d, %v", changed, err)
+	}
+	check("berjalan", true, 0)
+	if err := tx.Table("nilai").Where("id = 'masih_ujian' AND wkt_selesai IS NULL AND nilai = 10").Count(&changed).Error; err != nil || changed != 1 {
+		t.Fatalf("running schedule session should be untouched: %d, %v", changed, err)
 	}
 }

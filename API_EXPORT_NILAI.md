@@ -13,9 +13,11 @@ kemudian semua file dikemas dalam **satu file ZIP** yang siap diunduh.
 - `POST /api/nilai/jadwal/{id_jadwal}/hitung-ulang` — pratinjau tanpa penyimpanan.
 - `POST /api/nilai/jadwal/{id_jadwal}/hitung-ulang?terapkan=true` — hitung ulang dan simpan perubahan.
 
-Keduanya memerlukan JWT admin dan tidak memerlukan body. Respons `data` berisi `id_jadwal`, `diterapkan`, `jumlah_perubahan`, dan array `perubahan` (`id_nilai`, `id_peserta`, `nilai_lama`, `nilai_baru`). Hanya nilai berbeda dari sesi selesai yang memiliki data jawaban yang disertakan. Mode penerapan menghitung ulang berdasarkan data saat request, bukan menyimpan hasil pratinjau sebelumnya.
+Keduanya memerlukan JWT admin dan tidak memerlukan body. Respons `data` berisi `id_jadwal`, `diterapkan`, `jumlah_perubahan`, `jumlah_ditutup`, dan array `perubahan` (`id_nilai`, `id_peserta`, `nilai_lama`, `nilai_baru`, `ditutup`, `wkt_selesai`). Yang disertakan hanya sesi dengan data jawaban yang nilainya berbeda atau yang ditutup. Mode penerapan menghitung ulang berdasarkan data saat request, bukan menyimpan hasil pratinjau sebelumnya.
 
-Periksa pratinjau dan cadangkan nilai lama sebelum menerapkan: nilai yang dikoreksi manual dapat tertimpa. Jawaban dan waktu ujian tidak diubah. Unduh ulang Excel setelah penerapan selesai.
+Sesi yang `wkt_selesai`-nya masih kosong (peserta tidak menekan selesai) hanya diproses jika `wkt_selesai` jadwal sudah lewat (waktu WIB). Sesi tersebut ditutup dengan `wkt_selesai` = `aktivitas_terakhir` (fallback `wkt_mulai`; jika keduanya kosong, sesi dilewati), lalu nilainya dihitung dan ditandai `ditutup: true`. Setelah ditutup, peserta tidak bisa melanjutkan ujian. Selama jadwal masih berjalan, sesi seperti ini tidak disentuh.
+
+Periksa pratinjau dan cadangkan nilai lama sebelum menerapkan: nilai yang dikoreksi manual dapat tertimpa. Jawaban dan waktu mulai ujian tidak diubah. Unduh ulang Excel setelah penerapan selesai.
 
 
 ## 🔌 Endpoint
