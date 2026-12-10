@@ -705,6 +705,8 @@ func (s *nilaiService) ExportNilaiByJadwal(idJadwal string) (*ExportResult, erro
 type analisisJawabanRow struct {
 	IDPeserta   string  `gorm:"column:id_peserta"`
 	NamaPeserta string  `gorm:"column:nama_peserta"`
+	IDSoal      *string `gorm:"column:id_soal"`
+	Jenis       *string `gorm:"column:jenis"`
 	NoSoal      *int    `gorm:"column:no_soal"`
 	Jawaban     *string `gorm:"column:jawaban"`
 	IsBenar     *int    `gorm:"column:is_benar"`
@@ -716,15 +718,18 @@ type analisisJawabanRow struct {
 // antar peserta walau acak_soal aktif dan urutan tampil tiap peserta berbeda-beda).
 // Cell diwarnai hijau (jawaban benar), merah (jawaban salah), oranye (soal benar/salah yang
 // hanya benar sebagian, tetap dihitung di kolom Salah), atau kuning (belum dijawab).
+// Huruf yang dicetak adalah huruf opsi asli di tabel soal: jawaban.jawaban menyimpan posisi
+// tampilan (acak jika acak_opsi aktif), jadi dipetakan balik lewat petakanJawabanAsli.
 func (s *nilaiService) AnalisisSoalByJadwal(idJadwal string) (*ExportResult, error) {
 	// 1. Ambil nama_ujian & id_bank_soal dari jadwal
 	type jadwalMeta struct {
 		NamaUjian  string `gorm:"column:nama_ujian"`
 		IDBankSoal string `gorm:"column:id_bank_soal"`
+		AcakOpsi   int    `gorm:"column:acak_opsi"`
 	}
 	var meta jadwalMeta
 	if err := s.db.Table("jadwal").
-		Select("nama_ujian, id_bank_soal").
+		Select("nama_ujian, id_bank_soal, acak_opsi::int AS acak_opsi").
 		Where("id = ? AND deleted_at IS NULL", idJadwal).
 		Scan(&meta).Error; err != nil || meta.NamaUjian == "" {
 		return nil, errors.New("jadwal tidak ditemukan")
@@ -779,6 +784,8 @@ func (s *nilaiService) AnalisisSoalByJadwal(idJadwal string) (*ExportResult, err
 			Select(`
 				peserta.id AS id_peserta,
 				peserta.nama AS nama_peserta,
+				soal.id AS id_soal,
+				soal.jenis,
 				soal.no_soal,
 				jawaban.jawaban,
 				jawaban.is_benar,
@@ -793,6 +800,7 @@ func (s *nilaiService) AnalisisSoalByJadwal(idJadwal string) (*ExportResult, err
 			return nil, fmt.Errorf("gagal ambil data jawaban kelas %s: %w", kelas.NamaKelas, err)
 		}
 
+		petakanJawabanAsli(rows, meta.AcakOpsi)
 		xlsxFile, err := buildAnalisisSoalWorkbook(rows, noSoalList)
 		if err != nil {
 			return nil, fmt.Errorf("gagal membuat sheet analisis kelas %s: %w", kelas.NamaKelas, err)
@@ -824,6 +832,26 @@ func (s *nilaiService) AnalisisSoalByJadwal(idJadwal string) (*ExportResult, err
 		ZipBytes:  zipBuf.Bytes(),
 		NamaUjian: meta.NamaUjian,
 	}, nil
+}
+
+// petakanJawabanAsli mengubah huruf jawaban (posisi tampilan) menjadi huruf opsi asli
+// jika acak_opsi aktif, dengan urutan acak yang sama seperti saat soal ditampilkan
+// dan dinilai (utils.OpsiOrder). Soal benar/salah tidak pernah diacak.
+func petakanJawabanAsli(rows []analisisJawabanRow, acakOpsi int) {
+	if acakOpsi != 1 {
+		return
+	}
+	for i := range rows {
+		r := &rows[i]
+		if r.Jawaban == nil || r.IDSoal == nil {
+			continue
+		}
+		if r.Jenis != nil && *r.Jenis == constants.JenisSoalBS {
+			continue
+		}
+		asli := utils.MapHurufOpsi(strings.ToUpper(*r.Jawaban), utils.OpsiOrder(r.IDPeserta, *r.IDSoal), true)
+		r.Jawaban = &asli
+	}
 }
 
 type analisisAnswer struct {

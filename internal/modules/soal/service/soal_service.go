@@ -3,12 +3,9 @@ package service
 import (
 	"bytes"
 	"context"
-	"crypto/md5"
-	"encoding/binary"
 	"errors"
 	"fmt"
 	"math"
-	"math/rand"
 	"strings"
 	"time"
 
@@ -386,8 +383,7 @@ func (s *soalService) RandomizeOpsiForSoal(soal *dto.SoalResponse, pesertaID str
 		return soal
 	}
 
-	seed := s.generateSeed(pesertaID, soal.ID)
-	rng := rand.New(rand.NewSource(seed))
+	opsiOrder := utils.OpsiOrder(pesertaID, soal.ID)
 
 	opsiMap := map[string]string{
 		"A": soal.OpsiA,
@@ -404,11 +400,6 @@ func (s *soalService) RandomizeOpsiForSoal(soal *dto.SoalResponse, pesertaID str
 		"E": soal.GambarE,
 	}
 
-	opsiOrder := []string{"A", "B", "C", "D", "E"}
-	rng.Shuffle(len(opsiOrder), func(i, j int) {
-		opsiOrder[i], opsiOrder[j] = opsiOrder[j], opsiOrder[i]
-	})
-
 	soal.OpsiA = opsiMap[opsiOrder[0]]
 	soal.OpsiB = opsiMap[opsiOrder[1]]
 	soal.OpsiC = opsiMap[opsiOrder[2]]
@@ -422,12 +413,6 @@ func (s *soalService) RandomizeOpsiForSoal(soal *dto.SoalResponse, pesertaID str
 	soal.Kunci = utils.MapHurufOpsi(soal.Kunci, opsiOrder, false)
 
 	return soal
-}
-
-func (s *soalService) generateSeed(pesertaID, soalID string) int64 {
-	hash := md5.Sum([]byte(pesertaID + "|" + soalID))
-	seed := int64(binary.BigEndian.Uint64(hash[:8]))
-	return seed
 }
 
 // validateSoal menormalkan jenis & kunci lalu memvalidasi opsi sesuai jenis soal.

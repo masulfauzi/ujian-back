@@ -1,7 +1,10 @@
 package utils
 
 import (
+	"crypto/md5"
+	"encoding/binary"
 	"errors"
+	"math/rand"
 	"sort"
 	"strings"
 
@@ -117,6 +120,21 @@ func HitungSkor(jenis, jawaban, kunci string) (skor, isBenar int) {
 		return 1, 1
 	}
 	return 0, 0
+}
+
+// OpsiOrder menghasilkan urutan acak opsi A-E yang deterministik per peserta & soal.
+// order[i] = huruf asli yang ditampilkan di posisi i. Dipakai bersama oleh soal service
+// (menampilkan opsi), jawaban service (menilai jawaban), dan analisis jawaban (export Excel).
+func OpsiOrder(pesertaID, soalID string) []string {
+	hash := md5.Sum([]byte(pesertaID + "|" + soalID))
+	seed := int64(binary.BigEndian.Uint64(hash[:8]))
+	rng := rand.New(rand.NewSource(seed))
+
+	order := []string{"A", "B", "C", "D", "E"}
+	rng.Shuffle(len(order), func(i, j int) {
+		order[i], order[j] = order[j], order[i]
+	})
+	return order
 }
 
 // MapHurufOpsi memetakan tiap huruf opsi antara posisi asli dan posisi acak.

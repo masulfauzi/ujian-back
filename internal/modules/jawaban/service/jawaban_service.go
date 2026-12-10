@@ -1,11 +1,8 @@
 package service
 
 import (
-	"crypto/md5"
-	"encoding/binary"
 	"errors"
 	"math"
-	"math/rand"
 	"strings"
 
 	"backend/internal/config"
@@ -80,20 +77,6 @@ func (s *jawabanService) cekSectionTerbuka(idNilai string, noUrut int) error {
 	return nil
 }
 
-// generateOpsiOrder menghasilkan urutan acak yang sama dengan soal service.
-// Wajib identik dengan soalService.generateSeed + rand.Shuffle.
-func generateOpsiOrder(pesertaID, soalID string) []string {
-	hash := md5.Sum([]byte(pesertaID + "|" + soalID))
-	seed := int64(binary.BigEndian.Uint64(hash[:8]))
-	rng := rand.New(rand.NewSource(seed))
-
-	order := []string{"A", "B", "C", "D", "E"}
-	rng.Shuffle(len(order), func(i, j int) {
-		order[i], order[j] = order[j], order[i]
-	})
-	return order
-}
-
 // evaluasiJawaban menormalkan jawaban sesuai jenis soal lalu menghitung skor & is_benar.
 // Jika acak_opsi aktif (selain soal bs), huruf yang dipilih peserta (posisi tampilan)
 // dikembalikan ke posisi asli sebelum dibandingkan dengan kunci di DB.
@@ -124,14 +107,14 @@ func (s *jawabanService) evaluasiJawaban(idSoal, idNilai, idPeserta, submitted s
 
 	evaluated := jawaban
 	if acakOpsi == 1 && jenis != constants.JenisSoalBS {
-		evaluated = utils.MapHurufOpsi(jawaban, generateOpsiOrder(idPeserta, idSoal), true)
+		evaluated = utils.MapHurufOpsi(jawaban, utils.OpsiOrder(idPeserta, idSoal), true)
 	}
 	skor, isBenar = utils.HitungSkor(jenis, evaluated, strings.TrimSpace(kunci))
 	return jawaban, skor, isBenar, nil
 }
 
 func randomizeOpsi(detail *repository.JawabanWithDetail) (opsiA, opsiB, opsiC, opsiD, opsiE, gambarA, gambarB, gambarC, gambarD, gambarE, kunci string) {
-	opsiOrder := generateOpsiOrder(detail.IDPeserta, detail.IDSoal)
+	opsiOrder := utils.OpsiOrder(detail.IDPeserta, detail.IDSoal)
 
 	opsiMap := map[string]string{
 		"A": detail.OpsiA, "B": detail.OpsiB, "C": detail.OpsiC,

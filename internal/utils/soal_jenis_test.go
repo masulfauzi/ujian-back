@@ -1,6 +1,9 @@
 package utils
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestHitungSkor(t *testing.T) {
 	for _, tc := range []struct {
@@ -20,6 +23,21 @@ func TestHitungSkor(t *testing.T) {
 		}
 		if skor, benar := HitungSkor(tc.jenis, jawaban, tc.kunci); skor != tc.skor || benar != tc.benar {
 			t.Errorf("%s %s: got (%d, %d), want (%d, %d)", tc.jenis, tc.jawaban, skor, benar, tc.skor, tc.benar)
+		}
+	}
+}
+
+func TestOpsiOrderBolakBalik(t *testing.T) {
+	for _, peserta := range []string{"p1", "p2", "p3", "p4"} {
+		order := OpsiOrder(peserta, "s1")
+		if a, b := strings.Join(order, ""), strings.Join(OpsiOrder(peserta, "s1"), ""); a != b {
+			t.Fatalf("urutan tidak deterministik: %s != %s", a, b)
+		}
+		for _, huruf := range []string{"A", "B", "C", "D", "E", "AC", "BDE"} {
+			tampilan := MapHurufOpsi(huruf, order, false)
+			if got := MapHurufOpsi(tampilan, order, true); got != huruf {
+				t.Errorf("peserta=%s %s -> %s -> %s", peserta, huruf, tampilan, got)
+			}
 		}
 	}
 }
