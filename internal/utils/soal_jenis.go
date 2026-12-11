@@ -137,6 +137,15 @@ func OpsiOrder(pesertaID, soalID string) []string {
 	return order
 }
 
+// NilaiJawaban menilai jawaban yang sudah dinormalisasi. Jika acakOpsi aktif (selain soal bs),
+// huruf posisi tampilan dikembalikan ke huruf asli sebelum dibandingkan dengan kunci.
+func NilaiJawaban(jenis, kunci, jawaban, idPeserta, idSoal string, acakOpsi bool) (skor, isBenar int) {
+	if acakOpsi && jenis != constants.JenisSoalBS {
+		jawaban = MapHurufOpsi(jawaban, OpsiOrder(idPeserta, idSoal), true)
+	}
+	return HitungSkor(jenis, jawaban, strings.TrimSpace(kunci))
+}
+
 // MapHurufOpsi memetakan tiap huruf opsi antara posisi asli dan posisi acak.
 // order[i] = huruf asli yang ditampilkan di posisi i.
 // reverse=false: asli → tampilan (untuk kunci yang dikirim ke frontend).

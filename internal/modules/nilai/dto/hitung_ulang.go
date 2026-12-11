@@ -10,9 +10,10 @@ type PerubahanNilai struct {
 }
 
 type HitungUlangJadwalResponse struct {
-	IDJadwal        string           `json:"id_jadwal"`
-	Diterapkan      bool             `json:"diterapkan"`
-	JumlahPerubahan int              `json:"jumlah_perubahan"`
-	JumlahDitutup   int              `json:"jumlah_ditutup"`
-	Perubahan       []PerubahanNilai `json:"perubahan"`
+	IDJadwal            string           `json:"id_jadwal"`
+	Diterapkan          bool             `json:"diterapkan"`
+	JumlahPerubahan     int              `json:"jumlah_perubahan"`
+	JumlahDitutup       int              `json:"jumlah_ditutup"`
+	JumlahJawabanDiubah int              `json:"jumlah_jawaban_diubah"`
+	Perubahan           []PerubahanNilai `json:"perubahan"`
 }

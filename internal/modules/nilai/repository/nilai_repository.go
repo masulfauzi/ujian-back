@@ -41,7 +41,7 @@ type NilaiRepository interface {
 	GetByJadwalAndKelas(idJadwal, idKelas string) ([]NilaiExportRow, error)
 	CheckDuplicate(idPeserta, idJadwal string) (bool, error)
 	GetByPesertaAndJadwal(idPeserta, idJadwal string) (*model.Nilai, error)
-	HitungUlangJadwal(idJadwal string, terapkan bool) ([]PerubahanNilai, error)
+	HitungUlangJadwal(idJadwal string, terapkan bool) ([]PerubahanNilai, int, error)
 	HitungNilai(idNilai string) (float64, error)
 	Update(nilai *model.Nilai) error
 	Delete(id string) error

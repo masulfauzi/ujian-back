@@ -3,7 +3,6 @@ package service
 import (
 	"errors"
 	"math"
-	"strings"
 
 	"backend/internal/config"
 	"backend/internal/constants"
@@ -105,11 +104,7 @@ func (s *jawabanService) evaluasiJawaban(idSoal, idNilai, idPeserta, submitted s
 		return "", 0, 0, err
 	}
 
-	evaluated := jawaban
-	if acakOpsi == 1 && jenis != constants.JenisSoalBS {
-		evaluated = utils.MapHurufOpsi(jawaban, utils.OpsiOrder(idPeserta, idSoal), true)
-	}
-	skor, isBenar = utils.HitungSkor(jenis, evaluated, strings.TrimSpace(kunci))
+	skor, isBenar = utils.NilaiJawaban(jenis, kunci, jawaban, idPeserta, idSoal, acakOpsi == 1)
 	return jawaban, skor, isBenar, nil
 }
 

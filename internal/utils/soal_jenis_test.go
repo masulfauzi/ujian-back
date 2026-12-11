@@ -41,3 +41,25 @@ func TestOpsiOrderBolakBalik(t *testing.T) {
 		}
 	}
 }
+
+func TestNilaiJawaban(t *testing.T) {
+	tampil := func(huruf string) string { return MapHurufOpsi(huruf, OpsiOrder("p", "s"), false) }
+	for _, tc := range []struct {
+		jenis, kunci, jawaban string
+		acak                  bool
+		skor, benar           int
+	}{
+		{"pg", "B", "B", false, 1, 1},
+		{"pg", "C", "B", false, 0, 0},
+		{"pg", "B", tampil("B"), true, 1, 1},
+		{"pg", "C", tampil("B"), true, 0, 0},
+		{"pgk", "AC", tampil("AC"), true, 2, 1},
+		{"bs", "BSB", "BSB", true, 2, 1},
+		{"bs", "BSS", "BSB", true, 1, 0},
+	} {
+		skor, benar := NilaiJawaban(tc.jenis, tc.kunci, tc.jawaban, "p", "s", tc.acak)
+		if skor != tc.skor || benar != tc.benar {
+			t.Errorf("%+v: skor=%d benar=%d", tc, skor, benar)
+		}
+	}
+}

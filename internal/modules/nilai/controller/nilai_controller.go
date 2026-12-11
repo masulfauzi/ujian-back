@@ -409,7 +409,7 @@ func (c *NilaiController) AnalisisSoal(ctx *fiber.Ctx) error {
 
 // HitungUlangJadwal godoc
 // @Summary Hitung ulang nilai satu jadwal (khusus admin)
-// @Description Default hanya pratinjau. Gunakan terapkan=true untuk menyimpan nilai sesi yang memiliki data jawaban. Jika jadwal sudah berakhir, sesi yang wkt_selesai-nya masih kosong ikut ditutup: wkt_selesai diisi aktivitas_terakhir (fallback wkt_mulai) lalu nilainya dihitung. Nilai manual dapat tertimpa.
+// @Description Default hanya pratinjau. Gunakan terapkan=true untuk menyimpan. Setiap jawaban dinilai ulang dengan kunci soal terbaru, lalu nilai sesi yang memiliki data jawaban dihitung ulang. Jika jadwal sudah berakhir, sesi yang wkt_selesai-nya masih kosong ikut ditutup: wkt_selesai diisi aktivitas_terakhir (fallback wkt_mulai) lalu nilainya dihitung. Nilai manual dapat tertimpa.
 // @Tags Nilai
 // @Produce json
 // @Security BearerAuth

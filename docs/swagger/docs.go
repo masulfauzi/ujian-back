@@ -2929,7 +2929,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Default hanya pratinjau. Gunakan terapkan=true untuk menyimpan nilai sesi yang memiliki data jawaban. Jika jadwal sudah berakhir, sesi yang wkt_selesai-nya masih kosong ikut ditutup: wkt_selesai diisi aktivitas_terakhir (fallback wkt_mulai) lalu nilainya dihitung. Nilai manual dapat tertimpa.",
+                "description": "Default hanya pratinjau. Gunakan terapkan=true untuk menyimpan. Setiap jawaban dinilai ulang dengan kunci soal terbaru, lalu nilai sesi yang memiliki data jawaban dihitung ulang. Jika jadwal sudah berakhir, sesi yang wkt_selesai-nya masih kosong ikut ditutup: wkt_selesai diisi aktivitas_terakhir (fallback wkt_mulai) lalu nilainya dihitung. Nilai manual dapat tertimpa.",
                 "produces": [
                     "application/json"
                 ],
@@ -6336,6 +6336,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "jumlah_ditutup": {
+                    "type": "integer"
+                },
+                "jumlah_jawaban_diubah": {
                     "type": "integer"
                 },
                 "jumlah_perubahan": {

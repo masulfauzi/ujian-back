@@ -3,7 +3,7 @@ package service
 import "backend/internal/modules/nilai/dto"
 
 func (s *nilaiService) HitungUlangJadwal(idJadwal string, terapkan bool) (*dto.HitungUlangJadwalResponse, error) {
-	rows, err := s.repo.HitungUlangJadwal(idJadwal, terapkan)
+	rows, jumlahJawaban, err := s.repo.HitungUlangJadwal(idJadwal, terapkan)
 	if err != nil {
 		return nil, err
 	}
@@ -16,10 +16,11 @@ func (s *nilaiService) HitungUlangJadwal(idJadwal string, terapkan bool) (*dto.H
 		}
 	}
 	return &dto.HitungUlangJadwalResponse{
-		IDJadwal:        idJadwal,
-		Diterapkan:      terapkan,
-		JumlahPerubahan: len(perubahan),
-		JumlahDitutup:   ditutup,
-		Perubahan:       perubahan,
+		IDJadwal:            idJadwal,
+		Diterapkan:          terapkan,
+		JumlahPerubahan:     len(perubahan),
+		JumlahDitutup:       ditutup,
+		JumlahJawabanDiubah: jumlahJawaban,
+		Perubahan:           perubahan,
 	}, nil
 }
